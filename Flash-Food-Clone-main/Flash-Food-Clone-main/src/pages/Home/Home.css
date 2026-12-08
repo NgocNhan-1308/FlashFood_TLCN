@@ -1,0 +1,178 @@
+.home {
+  min-height: 100vh;
+  background: linear-gradient(180deg, #fefaf5 0%, #ffffff 100%);
+}
+.home .home-main .home-container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 20px 40px 60px;
+}
+@media (max-width: 1024px) {
+  .home .home-main .home-container {
+    padding: 20px 30px 50px;
+  }
+}
+@media (max-width: 768px) {
+  .home .home-main .home-container {
+    padding: 15px 20px 40px;
+  }
+}
+@media (max-width: 480px) {
+  .home .home-main .home-container {
+    padding: 10px 15px 30px;
+  }
+}
+.menu-skeleton {
+  display: flex;
+  gap: 30px;
+  overflow-x: auto;
+  padding: 10px 0 20px;
+  margin-bottom: 20px;
+}
+.menu-skeleton::-webkit-scrollbar {
+  height: 4px;
+}
+.menu-skeleton::-webkit-scrollbar-track {
+  background: #e8e8e8;
+  border-radius: 10px;
+}
+.menu-skeleton::-webkit-scrollbar-thumb {
+  background: #f5a623;
+  border-radius: 10px;
+}
+.menu-skeleton .menu-skeleton-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  min-width: 90px;
+}
+.menu-skeleton .menu-skeleton-item .skeleton-circle {
+  width: 80px;
+  height: 80px;
+  background: linear-gradient(90deg, #e0e0e0 25%, #f0f0f0 50%, #e0e0e0 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.2s infinite;
+  border-radius: 50%;
+}
+@media (max-width: 768px) {
+  .menu-skeleton .menu-skeleton-item .skeleton-circle {
+    width: 65px;
+    height: 65px;
+  }
+}
+.menu-skeleton .menu-skeleton-item .skeleton-text {
+  width: 60px;
+  height: 14px;
+  background: linear-gradient(90deg, #e0e0e0 25%, #f0f0f0 50%, #e0e0e0 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.2s infinite;
+  border-radius: 7px;
+}
+@media (max-width: 768px) {
+  .menu-skeleton .menu-skeleton-item .skeleton-text {
+    width: 50px;
+    height: 12px;
+  }
+}
+.food-skeleton {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 30px;
+  margin-top: 20px;
+}
+@media (max-width: 768px) {
+  .food-skeleton {
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 20px;
+  }
+}
+@media (max-width: 480px) {
+  .food-skeleton {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+}
+.food-skeleton .food-skeleton-card {
+  background: #fff;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+  transition: transform 0.3s ease;
+}
+.food-skeleton .food-skeleton-card .skeleton-image {
+  height: 200px;
+  background: linear-gradient(90deg, #e0e0e0 25%, #f0f0f0 50%, #e0e0e0 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.2s infinite;
+}
+@media (max-width: 768px) {
+  .food-skeleton .food-skeleton-card .skeleton-image {
+    height: 180px;
+  }
+}
+.food-skeleton .food-skeleton-card .skeleton-title {
+  height: 20px;
+  width: 70%;
+  margin: 18px 16px 12px;
+  background: linear-gradient(90deg, #e0e0e0 25%, #f0f0f0 50%, #e0e0e0 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.2s infinite;
+  border-radius: 10px;
+}
+.food-skeleton .food-skeleton-card .skeleton-price {
+  height: 18px;
+  width: 40%;
+  margin: 0 16px 20px;
+  background: linear-gradient(90deg, #e0e0e0 25%, #f0f0f0 50%, #e0e0e0 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.2s infinite;
+  border-radius: 9px;
+}
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+.menu-section,
+.food-display-section {
+  animation: fadeInUp 0.5s ease-out;
+}
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.scroll-reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition:
+    opacity 0.6s cubic-bezier(0.2, 0.9, 0.4, 1.1),
+    transform 0.6s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+}
+.scroll-reveal.revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-circle,
+  .skeleton-text,
+  .skeleton-image,
+  .skeleton-title,
+  .skeleton-price {
+    animation: none;
+    background: #e8e8e8;
+  }
+  .menu-section,
+  .food-display-section {
+    animation: none;
+  }
+}

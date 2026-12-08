@@ -1,0 +1,393 @@
+.footer {
+  background: linear-gradient(135deg, #0a1c2a 0%, #0a1620 100%);
+  color: #e0e0e0;
+  padding: 3rem 2rem 1rem;
+  margin-top: 4rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  font-family:
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    "Helvetica Neue",
+    sans-serif;
+}
+@media (max-width: 768px) {
+  .footer {
+    padding: 2rem 1rem 1rem;
+  }
+}
+.footer .footer-content {
+  max-width: 1300px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 2rem;
+}
+@media (max-width: 1100px) {
+  .footer .footer-content {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.8rem;
+  }
+}
+@media (max-width: 768px) {
+  .footer .footer-content {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
+  }
+}
+@media (max-width: 480px) {
+  .footer .footer-content {
+    grid-template-columns: 1fr;
+    gap: 1.8rem;
+  }
+}
+.footer .footer-content .footer-column {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+.footer .footer-content .footer-column .footer-logo {
+  width: 160px;
+  height: auto;
+  margin-bottom: 0.5rem;
+}
+@media (max-width: 768px) {
+  .footer .footer-content .footer-column .footer-logo {
+    width: 140px;
+  }
+}
+.footer .footer-content .footer-column .footer-description {
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: #b0b8c0;
+  margin-bottom: 0.5rem;
+}
+.footer .footer-content .footer-column .footer-social-icons {
+  display: flex;
+  gap: 1rem;
+  margin-top: 0.5rem;
+}
+.footer .footer-content .footer-column .footer-social-icons .social-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 50%;
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+.footer .footer-content .footer-column .footer-social-icons .social-icon img {
+  width: 18px;
+  height: 18px;
+  filter: brightness(0) invert(1);
+  opacity: 0.8;
+}
+.footer .footer-content .footer-column .footer-social-icons .social-icon:hover {
+  background: rgba(255, 255, 255, 0.2);
+  transform: translateY(-3px);
+}
+.footer
+  .footer-content
+  .footer-column
+  .footer-social-icons
+  .social-icon:hover
+  img {
+  opacity: 1;
+}
+.footer .footer-content .footer-column .footer-title {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #fff;
+  margin-bottom: 0.5rem;
+  position: relative;
+  display: inline-block;
+}
+.footer .footer-content .footer-column .footer-title::after {
+  content: "";
+  position: absolute;
+  bottom: -6px;
+  left: 0;
+  width: 35px;
+  height: 2px;
+  background: linear-gradient(90deg, #f5a623, #f7c56e);
+  border-radius: 2px;
+}
+.footer .footer-content .footer-column .footer-links {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.footer .footer-content .footer-column .footer-links li {
+  margin-bottom: 0.6rem;
+}
+.footer .footer-content .footer-column .footer-links li a {
+  color: #b0b8c0;
+  text-decoration: none;
+  font-size: 0.85rem;
+  transition: all 0.2s ease;
+  display: inline-block;
+}
+.footer .footer-content .footer-column .footer-links li a:hover {
+  color: #f5a623;
+  transform: translateX(3px);
+}
+.footer .footer-content .footer-column .footer-contact {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.footer .footer-content .footer-column .footer-contact li {
+  display: flex;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  color: #b0b8c0;
+}
+.footer .footer-content .footer-column .footer-contact li .contact-icon {
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+.footer .footer-content .footer-column .footer-contact li .contact-emails {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+.footer .footer-content .footer-column .app-download {
+  margin-top: 1.5rem;
+}
+.footer .footer-content .footer-column .app-download .app-title {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #fff;
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.footer .footer-content .footer-column .app-download .app-download-platforms {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+.footer .footer-content .footer-column .app-download .app-store-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  border-radius: 14px;
+  text-decoration: none;
+  transition: all 0.25s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+}
+.footer .footer-content .footer-column .app-download .app-store-btn::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.1),
+    transparent
+  );
+  transition: left 0.5s ease;
+}
+.footer
+  .footer-content
+  .footer-column
+  .app-download
+  .app-store-btn:hover::before {
+  left: 100%;
+}
+.footer
+  .footer-content
+  .footer-column
+  .app-download
+  .app-store-btn
+  .store-icon {
+  width: 34px;
+  height: 34px;
+  -o-object-fit: contain;
+  object-fit: contain;
+  transition: transform 0.2s ease;
+}
+.footer
+  .footer-content
+  .footer-column
+  .app-download
+  .app-store-btn
+  .store-btn-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.3;
+}
+.footer
+  .footer-content
+  .footer-column
+  .app-download
+  .app-store-btn
+  .store-btn-text
+  .store-small {
+  font-size: 0.65rem;
+  font-weight: 400;
+  opacity: 0.8;
+  letter-spacing: 0.3px;
+}
+.footer
+  .footer-content
+  .footer-column
+  .app-download
+  .app-store-btn
+  .store-btn-text
+  .store-name {
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: -0.2px;
+}
+.footer .footer-content .footer-column .app-download .app-store-btn:hover {
+  transform: translateY(-3px);
+}
+.footer
+  .footer-content
+  .footer-column
+  .app-download
+  .app-store-btn:hover
+  .store-icon {
+  transform: scale(1.05);
+}
+.footer .footer-content .footer-column .app-download .app-store-btn:active {
+  transform: translateY(1px);
+}
+.footer .footer-content .footer-column .app-download .google-play-btn {
+  background: linear-gradient(135deg, #1a2a1a 0%, #0f1f0f 100%);
+  border: 1px solid rgba(76, 175, 80, 0.3);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+.footer
+  .footer-content
+  .footer-column
+  .app-download
+  .google-play-btn
+  .store-name {
+  background: linear-gradient(135deg, #81c784, #4caf50);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: rgba(0, 0, 0, 0);
+}
+.footer .footer-content .footer-column .app-download .google-play-btn:hover {
+  background: linear-gradient(135deg, #1f3a1f 0%, #142a14 100%);
+  border-color: rgba(76, 175, 80, 0.6);
+  box-shadow: 0 6px 18px rgba(76, 175, 80, 0.2);
+}
+.footer .footer-content .footer-column .app-download .apple-store-btn {
+  background: linear-gradient(135deg, #1a1a2a 0%, #0f0f1a 100%);
+  border: 1px solid rgba(100, 150, 255, 0.3);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+.footer
+  .footer-content
+  .footer-column
+  .app-download
+  .apple-store-btn
+  .store-name {
+  background: linear-gradient(135deg, #7cb8ff, #3a7bd5);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: rgba(0, 0, 0, 0);
+}
+.footer .footer-content .footer-column .app-download .apple-store-btn:hover {
+  background: linear-gradient(135deg, #1f1f3a 0%, #14142a 100%);
+  border-color: rgba(100, 150, 255, 0.6);
+  box-shadow: 0 6px 18px rgba(100, 150, 255, 0.2);
+}
+.footer .footer-bottom {
+  max-width: 1300px;
+  margin: 2rem auto 0;
+  padding-top: 1.5rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+.footer .footer-bottom .footer-bottom-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+@media (max-width: 768px) {
+  .footer .footer-bottom .footer-bottom-content {
+    flex-direction: column;
+    text-align: center;
+  }
+}
+.footer .footer-bottom .footer-bottom-content .footer-copyright {
+  font-size: 0.8rem;
+  color: #8a929a;
+}
+@media (max-width: 768px) {
+  .footer .footer-bottom .footer-bottom-content .footer-copyright {
+    font-size: 0.75rem;
+  }
+}
+.footer .footer-bottom .footer-bottom-content .footer-payment {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+.footer .footer-bottom .footer-bottom-content .footer-payment .payment-badge {
+  background: rgba(255, 255, 255, 0.08);
+  padding: 0.3rem 0.8rem;
+  border-radius: 20px;
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: #c0c8d0;
+  transition: all 0.2s ease;
+  cursor: default;
+}
+.footer
+  .footer-bottom
+  .footer-bottom-content
+  .footer-payment
+  .payment-badge:hover {
+  background: rgba(245, 166, 35, 0.2);
+  color: #f5a623;
+}
+@media (max-width: 480px) {
+  .footer .footer-content .footer-column .app-download .app-store-btn {
+    padding: 8px 12px;
+  }
+  .footer
+    .footer-content
+    .footer-column
+    .app-download
+    .app-store-btn
+    .store-icon {
+    width: 28px;
+    height: 28px;
+  }
+  .footer
+    .footer-content
+    .footer-column
+    .app-download
+    .app-store-btn
+    .store-btn-text
+    .store-small {
+    font-size: 0.6rem;
+  }
+  .footer
+    .footer-content
+    .footer-column
+    .app-download
+    .app-store-btn
+    .store-btn-text
+    .store-name {
+    font-size: 0.8rem;
+  }
+}

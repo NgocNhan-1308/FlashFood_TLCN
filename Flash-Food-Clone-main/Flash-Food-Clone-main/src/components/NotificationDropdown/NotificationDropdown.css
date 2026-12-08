@@ -1,0 +1,69 @@
+.notification-dropdown {
+  position: absolute;
+  top: 45px;
+  right: 0;
+  width: 380px;
+  max-height: 500px;
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+  z-index: 1000;
+  overflow: hidden;
+  animation: slideDown 0.2s ease;
+}
+.notification-dropdown .dropdown-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 20px;
+  border-bottom: 1px solid #e2e8f0;
+}
+.notification-dropdown .dropdown-header h3 {
+  font-size: 16px;
+  font-weight: 600;
+  margin: 0;
+}
+.notification-dropdown .dropdown-header .mark-all-read {
+  font-size: 12px;
+  color: #ff6b4a;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+.notification-dropdown .dropdown-list {
+  max-height: 400px;
+  overflow-y: auto;
+}
+.notification-dropdown .empty-state {
+  text-align: center;
+  padding: 40px;
+}
+.notification-dropdown .empty-state .empty-icon {
+  font-size: 48px;
+  opacity: 0.5;
+}
+.notification-dropdown .empty-state p {
+  color: #64748b;
+  margin-top: 8px;
+}
+.notification-dropdown .dropdown-footer {
+  padding: 12px;
+  border-top: 1px solid #e2e8f0;
+  text-align: center;
+}
+.notification-dropdown .dropdown-footer button {
+  background: none;
+  border: none;
+  color: #64748b;
+  cursor: pointer;
+}
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

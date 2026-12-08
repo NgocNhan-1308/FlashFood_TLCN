@@ -1,0 +1,241 @@
+.review-popup-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1100;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 16px;
+  box-sizing: border-box;
+}
+
+.review-popup {
+  background: white;
+  border-radius: 16px;
+  width: 90%;
+  max-width: 520px;
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 28px;
+  box-sizing: border-box;
+
+  .review-popup-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 20px;
+
+    h2 {
+      font-size: 22px;
+      margin: 0;
+      color: #333;
+    }
+
+    .review-food-name {
+      color: #888;
+      font-size: 14px;
+      margin-top: 4px;
+    }
+
+    .review-close {
+      display: grid;
+      place-items: center;
+      flex: 0 0 36px;
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: transparent;
+      font-size: 28px;
+      cursor: pointer;
+      color: #999;
+      line-height: 1;
+
+      &:hover {
+        background: #f5f5f5;
+        color: #333;
+      }
+
+      &:focus-visible {
+        outline: 2px solid tomato;
+        outline-offset: 2px;
+      }
+    }
+  }
+
+  .review-summary {
+    background: #f8f9fa;
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 20px;
+
+    .review-avg {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+
+      .avg-number {
+        font-size: 36px;
+        font-weight: 700;
+        color: #333;
+      }
+
+      .avg-stars {
+        margin-bottom: 2px;
+      }
+
+      .review-count {
+        font-size: 13px;
+        color: #888;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .review-popup {
+        width: 100%;
+        padding: 20px;
+        border-radius: 14px;
+      }
+    }
+  }
+
+  .review-form {
+    border-bottom: 1px solid #eee;
+    padding-bottom: 20px;
+    margin-bottom: 20px;
+
+    .form-label {
+      font-size: 14px;
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 8px;
+    }
+
+    .star-input {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-bottom: 12px;
+
+      .star-select {
+        font-size: 28px;
+        cursor: pointer;
+        color: #ddd;
+        transition: color 0.15s;
+
+        &.active {
+          color: #ffc107;
+        }
+        &:hover {
+          color: #ffc107;
+        }
+      }
+
+      .rating-text {
+        margin-left: 8px;
+        font-size: 14px;
+        color: #666;
+      }
+    }
+
+    textarea {
+      width: 100%;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 14px;
+      resize: none;
+      font-family: inherit;
+      box-sizing: border-box;
+
+      &:focus {
+        outline: none;
+        border-color: tomato;
+      }
+    }
+
+    .review-error {
+      color: red;
+      font-size: 13px;
+      margin: 8px 0 0;
+    }
+
+    button {
+      margin-top: 12px;
+      width: 100%;
+      padding: 10px;
+      background: tomato;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      cursor: pointer;
+      transition: background 0.2s;
+
+      &:hover {
+        background: #e53e2e;
+      }
+      &:disabled {
+        background: #ccc;
+        cursor: not-allowed;
+      }
+    }
+  }
+
+  .review-list {
+    .no-reviews {
+      text-align: center;
+      color: #999;
+      padding: 20px 0;
+      font-size: 14px;
+    }
+
+    .review-item {
+      padding: 14px 0;
+      border-bottom: 1px solid #f0f0f0;
+
+      &:last-child {
+        border-bottom: none;
+      }
+
+      .review-item-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 6px;
+
+        .reviewer-info {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+
+          .reviewer-name {
+            font-weight: 600;
+            font-size: 14px;
+            color: #333;
+          }
+
+          .review-date {
+            font-size: 12px;
+            color: #aaa;
+          }
+        }
+      }
+
+      .review-comment {
+        font-size: 14px;
+        color: #555;
+        line-height: 1.5;
+        margin: 0;
+      }
+    }
+  }
+}

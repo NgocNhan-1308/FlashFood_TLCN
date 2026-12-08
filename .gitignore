@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+**/node_modules/
+**/dist/
+**/dist-ssr/
+**/uploads/
+*.log
+.DS_Store
+/Flash-Food/
+**/.claude/settings.local.json
