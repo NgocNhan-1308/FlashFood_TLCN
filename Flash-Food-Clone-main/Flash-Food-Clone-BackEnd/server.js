@@ -46,8 +46,17 @@ app.use(cookieParser());
 // CORS - Cho phép gửi cookie và credentials
 const corsOptions = {
   origin: function (origin, callback) {
+    const allowedOrigins = (process.env.ALLOWED_ORIGINS || "")
+      .split(",")
+      .map((value) => value.trim())
+      .filter(Boolean);
+
     // Cho phép requests không có origin (mobile apps, curl)
     if (!origin) return callback(null, true);
+
+    if (allowedOrigins.includes(origin)) {
+      return callback(null, true);
+    }
 
     // Cho phép localhost (các port khác nhau)
     if (origin.includes("localhost") || origin.includes("127.0.0.1")) {

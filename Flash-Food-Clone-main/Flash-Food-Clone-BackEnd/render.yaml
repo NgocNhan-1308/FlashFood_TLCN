@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: flashfood-api-25tx810016
+    runtime: node
+    plan: free
+    region: singapore
+    rootDir: Flash-Food-Clone-main/Flash-Food-Clone-BackEnd
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: 22.12.0
+      - key: MONGO_URI
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: FRONTEND_URL
+        sync: false
+      - key: ALLOWED_ORIGINS
+        sync: false

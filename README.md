@@ -120,6 +120,45 @@ npm run lint
 
 Backend chạy ở chế độ phát triển bằng `npm run dev` hoặc `npm run server`.
 
+Backend có bộ kiểm thử unit cho các schema và quy tắc model chính:
+
+```powershell
+cd Flash-Food-Clone-main\Flash-Food-Clone-BackEnd
+npm test
+npm run test:coverage
+```
+
+Các kiểm thử model dùng `node:test` và không kết nối MongoDB. Báo cáo coverage chỉ áp dụng
+cho các model được import trong bộ test; đây chưa phải độ phủ của toàn bộ backend.
+
+## CI và triển khai
+
+GitHub Actions workflow tại `.github/workflows/ci.yml` chạy kiểm thử backend,
+coverage và build riêng cho giao diện khách hàng và trang quản trị khi có push
+lên `main`, pull request vào `main`, hoặc chạy thủ công. Workflow dùng Node.js
+22.12.0 và lưu kết quả coverage cùng các gói build như artifacts của lần chạy.
+
+Workflow hiện chưa tự triển khai ứng dụng. Các tệp triển khai đã được chuẩn bị
+cho Vercel (hai giao diện) và Render (API); cần kết nối repository với các tài
+khoản hosting, cấu hình biến môi trường và deploy trước khi có URL live. Cấu hình
+MongoDB Atlas và secrets được nhập trực tiếp trong trang quản lý của nhà cung cấp,
+không đưa secrets vào mã nguồn.
+
+Vercel cần tạo hai project với root directory lần lượt là
+`Flash-Food-Clone-main/Flash-Food-Clone-main` và `Flash-Food-Clone-main/admin`.
+Đặt `VITE_API_URL` bằng URL public của backend cho cả hai project. Render Blueprint
+nằm ở `Flash-Food-Clone-main/Flash-Food-Clone-BackEnd/render.yaml`; sau khi có hai domain Vercel, nhập `FRONTEND_URL` (domain
+customer) và `ALLOWED_ORIGINS` (hai origin Vercel, phân tách bằng dấu phẩy).
+`MONGO_URI` và `JWT_SECRET` là bắt buộc. Các khóa thanh toán/AI chỉ cấu hình nếu
+được dùng.
+
+Lưu ý: backend hiện ghi tệp tải lên vào ổ đĩa local. Gói Render miễn phí không
+đảm bảo lưu bền các tệp này qua lần redeploy/restart; trước khi dùng production,
+cần chuyển ảnh sang object storage hoặc cấu hình ổ đĩa persistent phù hợp.
+
+Báo cáo hiện trạng pipeline, kết quả kiểm thử/build và các bước triển khai:
+[`docs/reports/Bao_cao_CI_pipeline_trien_khai_Flash_Food.docx`](docs/reports/Bao_cao_CI_pipeline_trien_khai_Flash_Food.docx).
+
 ## Lưu ý
 
 - Cài dependencies riêng trong từng thư mục frontend, admin và backend; repository không có `package.json` ở thư mục gốc.

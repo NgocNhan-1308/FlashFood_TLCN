@@ -1,0 +1,83 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend-tests:
+    name: Backend tests and coverage
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.12.0
+          cache: npm
+          cache-dependency-path: Flash-Food-Clone-main/Flash-Food-Clone-BackEnd/package-lock.json
+
+      - name: Install backend dependencies
+        working-directory: Flash-Food-Clone-main/Flash-Food-Clone-BackEnd
+        run: npm ci
+
+      - name: Run tests and capture coverage
+        working-directory: Flash-Food-Clone-main/Flash-Food-Clone-BackEnd
+        run: npm run test:coverage 2>&1 | tee coverage.txt
+
+      - name: Upload coverage output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-test-coverage
+          path: Flash-Food-Clone-main/Flash-Food-Clone-BackEnd/coverage.txt
+          if-no-files-found: ignore
+
+  frontend-builds:
+    name: Build ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: customer
+            path: Flash-Food-Clone-main/Flash-Food-Clone-main
+          - name: admin
+            path: Flash-Food-Clone-main/admin
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.12.0
+          cache: npm
+          cache-dependency-path: ${{ matrix.path }}/package-lock.json
+
+      - name: Install dependencies
+        working-directory: ${{ matrix.path }}
+        run: npm ci
+
+      - name: Build production bundle
+        working-directory: ${{ matrix.path }}
+        run: npm run build
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}-dist
+          path: ${{ matrix.path }}/dist
+          if-no-files-found: error

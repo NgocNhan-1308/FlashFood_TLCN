@@ -6,7 +6,10 @@
   "type": "module",
   "scripts": {
     "server": "nodemon server.js",
-    "dev": "nodemon server.js"
+    "dev": "nodemon server.js",
+    "start": "node server.js",
+    "test": "node --test",
+    "test:coverage": "node --experimental-test-coverage --test"
   },
   "author": "",
   "license": "ISC",
