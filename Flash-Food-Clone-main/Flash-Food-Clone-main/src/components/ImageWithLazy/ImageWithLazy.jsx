@@ -1,5 +1,6 @@
 // src/components/ImageWithLazy/ImageWithLazy.jsx
 import { useState, useEffect, useRef } from "react";
+import PropTypes from "prop-types";
 import "./ImageWithLazy.scss";
 
 const ImageWithLazy = ({ src, alt, className, placeholderSrc, ...props }) => {
@@ -49,6 +50,13 @@ const ImageWithLazy = ({ src, alt, className, placeholderSrc, ...props }) => {
       )}
     </div>
   );
+};
+
+ImageWithLazy.propTypes = {
+  src: PropTypes.string,
+  alt: PropTypes.string,
+  className: PropTypes.string,
+  placeholderSrc: PropTypes.string,
 };
 
 export default ImageWithLazy;

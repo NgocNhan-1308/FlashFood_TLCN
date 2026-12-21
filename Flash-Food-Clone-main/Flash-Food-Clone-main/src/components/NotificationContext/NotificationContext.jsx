@@ -1,11 +1,12 @@
 // frontend/src/context/NotificationContext.jsx
-import React, {
+import {
   createContext,
   useContext,
   useState,
   useEffect,
   useCallback,
 } from "react";
+import PropTypes from "prop-types";
 import axios from "axios";
 import { useAuth } from "./AuthContext";
 
@@ -71,6 +72,11 @@ export const NotificationProvider = ({ children, url }) => {
     } catch (error) {
       console.error("Lỗi đánh dấu đã đọc:", error);
     }
+  };
+
+  NotificationProvider.propTypes = {
+    children: PropTypes.node,
+    url: PropTypes.string.isRequired,
   };
 
   // Đánh dấu tất cả đã đọc

@@ -43,7 +43,7 @@ const Notification = ({ url }) => {
         toast.success("Đã xóa thông báo");
         fetchHistory();
       }
-    } catch (error) {
+    } catch {
       toast.error("Lỗi khi xóa thông báo");
     }
   };

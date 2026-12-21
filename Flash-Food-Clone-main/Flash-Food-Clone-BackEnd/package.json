@@ -4,6 +4,9 @@
   "version": "1.0.0",
   "main": "sever.js",
   "type": "module",
+  "engines": {
+    "node": "22.12.x"
+  },
   "scripts": {
     "server": "nodemon server.js",
     "dev": "nodemon server.js",

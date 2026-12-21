@@ -1,4 +1,4 @@
-import React, {
+import {
   useContext,
   useState,
   useEffect,
@@ -6,6 +6,7 @@ import React, {
   useMemo,
   useCallback,
 } from "react";
+import PropTypes from "prop-types";
 import "./FoodDisplay.scss";
 import { StoreContext } from "../../context/StoreContext";
 import FoodItem from "../FoodItem/FoodItem";
@@ -277,8 +278,8 @@ const FoodDisplay = ({ category }) => {
           {search ? (
             <>
               <span className="search-icon">🔍</span>
-              Kết quả tìm kiếm cho "
-              <span className="search-term">{search}</span>"
+              Kết quả tìm kiếm cho &quot;
+              <span className="search-term">{search}</span>&quot;
             </>
           ) : (
             <>
@@ -372,6 +373,10 @@ const FoodDisplay = ({ category }) => {
       )}
     </div>
   );
+};
+
+FoodDisplay.propTypes = {
+  category: PropTypes.string.isRequired,
 };
 
 export default FoodDisplay;

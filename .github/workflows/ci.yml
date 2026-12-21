@@ -25,7 +25,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 22.12.0
+          node-version-file: Flash-Food-Clone-main/Flash-Food-Clone-BackEnd/.nvmrc
           cache: npm
           cache-dependency-path: Flash-Food-Clone-main/Flash-Food-Clone-BackEnd/package-lock.json
 
@@ -63,13 +63,17 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 22.12.0
+          node-version-file: ${{ matrix.path }}/.nvmrc
           cache: npm
           cache-dependency-path: ${{ matrix.path }}/package-lock.json
 
       - name: Install dependencies
         working-directory: ${{ matrix.path }}
         run: npm ci
+
+      - name: Run ESLint
+        working-directory: ${{ matrix.path }}
+        run: npm run lint
 
       - name: Build production bundle
         working-directory: ${{ matrix.path }}

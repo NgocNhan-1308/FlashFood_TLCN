@@ -1,23 +1,31 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useMemo } from "react";
 import "./Analytics.scss";
 
+const calculateRetention = (users, orders) => {
+  const activeUsers = new Set(orders.map((order) => order.email));
+  const totalUsers = users.length;
+  return totalUsers > 0 ? (activeUsers.size / totalUsers) * 100 : 0;
+};
+
+const calculateStatusBreakdown = (orders) => {
+  const breakdown = {};
+  orders.forEach((order) => {
+    breakdown[order.status] = (breakdown[order.status] || 0) + 1;
+  });
+  return breakdown;
+};
+
 // Advanced Analytics Component
-export const Analytics = ({ data, url }) => {
+export const Analytics = ({ data }) => {
   const [timeRange, setTimeRange] = useState("30days");
-  const [selectedMetrics, setSelectedMetrics] = useState([
-    "revenue",
-    "orders",
-    "users",
-  ]);
   const [chartType, setChartType] = useState("line");
   const [comparisonMode, setComparisonMode] = useState(false);
-  const [loading, setLoading] = useState(false);
 
   // Calculate analytics data
   const analyticsData = useMemo(() => {
     if (!data || !data.orders || !data.users) return null;
 
-    const { orders, users, products } = data;
+    const { orders, users } = data;
     const now = new Date();
 
     // Time range filtering
@@ -48,7 +56,7 @@ export const Analytics = ({ data, url }) => {
     // Calculate daily metrics
     filteredOrders.forEach((order) => {
       const dateStr = order.date.split("T")[0];
-      if (revenueByDay.hasOwnProperty(dateStr)) {
+      if (Object.prototype.hasOwnProperty.call(revenueByDay, dateStr)) {
         revenueByDay[dateStr] += order.amount || 0;
         ordersByDay[dateStr] += 1;
       }
@@ -56,7 +64,7 @@ export const Analytics = ({ data, url }) => {
 
     filteredUsers.forEach((user) => {
       const dateStr = user.createdAt.split("T")[0];
-      if (newUsersByDay.hasOwnProperty(dateStr)) {
+      if (Object.prototype.hasOwnProperty.call(newUsersByDay, dateStr)) {
         newUsersByDay[dateStr] += 1;
       }
     });
@@ -119,24 +127,8 @@ export const Analytics = ({ data, url }) => {
     };
   }, [data, timeRange]);
 
-  // Calculate user retention
-  const calculateRetention = (users, orders) => {
-    const activeUsers = new Set(orders.map((order) => order.email));
-    const totalUsers = users.length;
-    return totalUsers > 0 ? (activeUsers.size / totalUsers) * 100 : 0;
-  };
-
-  // Calculate order status breakdown
-  const calculateStatusBreakdown = (orders) => {
-    const breakdown = {};
-    orders.forEach((order) => {
-      breakdown[order.status] = (breakdown[order.status] || 0) + 1;
-    });
-    return breakdown;
-  };
-
   // Format chart data
-  const formatChartData = (data, metric) => {
+  const formatChartData = (data) => {
     return Object.entries(data).map(([date, value]) => ({
       date: new Date(date).toLocaleDateString("vi-VN", {
         day: "2-digit",
@@ -156,18 +148,6 @@ export const Analytics = ({ data, url }) => {
       retention: "#ef4444",
     };
     return colors[metric] || "#6b7280";
-  };
-
-  // Get metric icon
-  const getMetricIcon = (metric) => {
-    const icons = {
-      revenue: "💰",
-      orders: "📦",
-      users: "👥",
-      conversion: "📈",
-      retention: "🔄",
-    };
-    return icons[metric] || "📊";
   };
 
   if (!analyticsData) {
@@ -314,21 +294,15 @@ export const Analytics = ({ data, url }) => {
             <span>Số Lượng</span>
             <span>Doanh Thu</span>
             <span>Đơn Hàng</span>
-            <span>Tăng Trưởng</span>
           </div>
-          {analyticsData.productPerformance.map((product, index) => (
-            <div key={index} className="table-row">
+          {analyticsData.productPerformance.map((product) => (
+            <div key={product.name} className="table-row">
               <span className="product-name">{product.name}</span>
               <span className="product-quantity">{product.quantity}</span>
               <span className="product-revenue">
                 {product.revenue.toLocaleString("vi-VN")}đ
               </span>
               <span className="product-orders">{product.orders}</span>
-              <span
-                className={`product-growth ${index < 5 ? "positive" : "negative"}`}
-              >
-                {index < 5 ? "📈" : "📉"} {Math.floor(Math.random() * 20 - 10)}%
-              </span>
             </div>
           ))}
         </div>
@@ -435,20 +409,23 @@ const PieChart = ({ data, height = 300 }) => {
   const centerY = chartHeight / 2;
   const radius = Math.min(centerX, centerY) - 20;
 
-  let currentAngle = -90; // Start from top
-
   return (
     <div className="pie-chart" style={{ height: `${chartHeight}px` }}>
       <svg width={chartWidth} height={chartHeight}>
         {data.map((segment, index) => {
           const percentage = segment.value / total;
           const angle = percentage * 360;
-          const endAngle = currentAngle + angle;
+          const startAngle =
+            -90 +
+            data
+              .slice(0, index)
+              .reduce((sum, item) => sum + (item.value / total) * 360, 0);
+          const endAngle = startAngle + angle;
 
           const x1 =
-            centerX + radius * Math.cos((currentAngle * Math.PI) / 180);
+            centerX + radius * Math.cos((startAngle * Math.PI) / 180);
           const y1 =
-            centerY + radius * Math.sin((currentAngle * Math.PI) / 180);
+            centerY + radius * Math.sin((startAngle * Math.PI) / 180);
           const x2 = centerX + radius * Math.cos((endAngle * Math.PI) / 180);
           const y2 = centerY + radius * Math.sin((endAngle * Math.PI) / 180);
 
@@ -460,8 +437,6 @@ const PieChart = ({ data, height = 300 }) => {
             `A ${radius} ${radius} 0 ${largeArc} 1 ${x2} ${y2}`,
             "Z",
           ].join(" ");
-
-          currentAngle = endAngle;
 
           return (
             <g key={index}>
@@ -475,12 +450,12 @@ const PieChart = ({ data, height = 300 }) => {
                 x={
                   centerX +
                   (radius / 2) *
-                    Math.cos(((currentAngle - angle / 2) * Math.PI) / 180)
+                    Math.cos(((startAngle + angle / 2) * Math.PI) / 180)
                 }
                 y={
                   centerY +
                   (radius / 2) *
-                    Math.sin(((currentAngle - angle / 2) * Math.PI) / 180)
+                    Math.sin(((startAngle + angle / 2) * Math.PI) / 180)
                 }
                 fill="white"
                 fontSize="12"

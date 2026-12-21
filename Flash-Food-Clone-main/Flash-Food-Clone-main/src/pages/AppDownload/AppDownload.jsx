@@ -1,6 +1,4 @@
-import React from "react";
 import "./AppDownload.scss";
-import { assets } from "../../assets/assets";
 
 const AppDownload = () => {
   return (

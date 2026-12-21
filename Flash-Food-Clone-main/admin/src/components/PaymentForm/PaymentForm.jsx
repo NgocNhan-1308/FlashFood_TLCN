@@ -1,54 +1,58 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import stripeService from "../../utils/stripeService";
 import "./PaymentForm.scss";
 
 const PaymentForm = ({ orderData, onPaymentSuccess, onPaymentError }) => {
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [clientSecret, setClientSecret] = useState(null);
   const [error, setError] = useState(null);
   const [paymentElement, setPaymentElement] = useState(null);
 
-  useEffect(() => {
-    initializePayment();
+  const initializePayment = useCallback(async () => {
+    await stripeService.initialize();
+
+    const { clientSecret, error: intentError } =
+      await stripeService.createPaymentIntent(orderData.amount, orderData);
+
+    if (intentError) {
+      return { error: intentError };
+    }
+
+    const elements = stripeService.createPaymentElements(clientSecret);
+    const paymentElement = stripeService.createPaymentForm(elements);
+    paymentElement.mount("#payment-element");
+
+    return { clientSecret, paymentElement };
   }, [orderData]);
 
-  const initializePayment = async () => {
-    try {
-      setLoading(true);
-      setError(null);
-
-      // Initialize Stripe
-      await stripeService.initialize();
-
-      // Create payment intent
-      const { clientSecret, error: intentError } =
-        await stripeService.createPaymentIntent(orderData.amount, orderData);
-
-      if (intentError) {
-        setError(intentError);
+  useEffect(() => {
+    let isActive = true;
+    Promise.resolve()
+      .then(() => {
+        if (isActive) setLoading(true);
+        return initializePayment();
+      })
+      .then((result) => {
+        if (!isActive) return;
+        if (result.error) {
+          setError(result.error);
+        } else {
+          setError(null);
+          setClientSecret(result.clientSecret);
+          setPaymentElement(result.paymentElement);
+        }
         setLoading(false);
-        return;
-      }
+      })
+      .catch((err) => {
+        if (!isActive) return;
+        setError(err.message);
+        setLoading(false);
+      });
 
-      setClientSecret(clientSecret);
-
-      // Create payment elements
-      const elements = stripeService.createPaymentElements(clientSecret);
-      const paymentElement = stripeService.createPaymentForm(
-        elements,
-        clientSecret,
-      );
-      setPaymentElement(paymentElement);
-
-      // Mount payment element
-      paymentElement.mount("#payment-element");
-
-      setLoading(false);
-    } catch (err) {
-      setError(err.message);
-      setLoading(false);
-    }
-  };
+    return () => {
+      isActive = false;
+    };
+  }, [initializePayment]);
 
   const handleSubmit = async (event) => {
     event.preventDefault();

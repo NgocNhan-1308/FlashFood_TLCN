@@ -1,10 +1,10 @@
-import React, { useContext, useState, useEffect } from "react";
+import { useContext, useState, useEffect } from "react";
+import PropTypes from "prop-types";
 import { StoreContext } from "../../context/StoreContext";
 import "./ReviewList.scss";
 
 const ReviewList = ({ foodId }) => {
-  const { url, isAuthenticated, userId, getImageUrl } =
-    useContext(StoreContext);
+  const { url, isAuthenticated, userId } = useContext(StoreContext);
 
   const [reviews, setReviews] = useState([]);
   const [averageRating, setAverageRating] = useState(0);
@@ -393,6 +393,10 @@ const ReviewList = ({ foodId }) => {
       </div>
     </div>
   );
+};
+
+ReviewList.propTypes = {
+  foodId: PropTypes.string.isRequired,
 };
 
 export default ReviewList;

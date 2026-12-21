@@ -102,7 +102,7 @@ const Settings = ({ url }) => {
             } else {
                 toast.error(response.data.message || "Cập nhật thất bại")
             }
-        } catch (error) { 
+        } catch {
             toast.error("Lỗi cập nhật cài đặt thanh toán") 
         } finally { 
             setLoading(false) 
@@ -121,7 +121,7 @@ const Settings = ({ url }) => {
             } else {
                 toast.error(response.data.message || "Cập nhật thất bại")
             }
-        } catch (error) { 
+        } catch {
             toast.error("Lỗi cập nhật cài đặt thông báo") 
         } finally { 
             setLoading(false) 

@@ -1,5 +1,5 @@
 // frontend/src/components/Notifications/NotificationItem.jsx
-import React from "react";
+import PropTypes from "prop-types";
 import { useNotifications } from "../../context/NotificationContext";
 import { useNavigate } from "react-router-dom";
 import "./NotificationItem.scss";
@@ -76,6 +76,21 @@ const NotificationItem = ({ notification }) => {
       </button>
     </div>
   );
+};
+
+NotificationItem.propTypes = {
+  notification: PropTypes.shape({
+    _id: PropTypes.string.isRequired,
+    isRead: PropTypes.bool,
+    link: PropTypes.string,
+    type: PropTypes.string,
+    title: PropTypes.string,
+    message: PropTypes.string,
+    createdAt: PropTypes.oneOfType([
+      PropTypes.string,
+      PropTypes.instanceOf(Date),
+    ]),
+  }).isRequired,
 };
 
 export default NotificationItem;

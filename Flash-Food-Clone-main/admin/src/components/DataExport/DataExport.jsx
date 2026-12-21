@@ -1,5 +1,7 @@
-import React, { useState, useRef } from "react";
+import React, { useState } from "react";
 import "./DataExport.scss";
+
+const createExportId = () => crypto.randomUUID();
 
 // Data Export Component
 export const DataExport = ({
@@ -19,7 +21,6 @@ export const DataExport = ({
     compression: false,
   });
   const [exportHistory, setExportHistory] = useState([]);
-  const fileInputRef = useRef(null);
 
   // Format data for export
   const formatData = (data, format) => {
@@ -126,7 +127,7 @@ export const DataExport = ({
   // Add to export history
   const addToHistory = (format, recordCount) => {
     const historyItem = {
-      id: Date.now(),
+      id: createExportId(),
       filename: `${filename}_${new Date().toISOString().split("T")[0]}`,
       format,
       recordCount,
@@ -453,7 +454,7 @@ export const useDataExport = () => {
 
   const addToHistory = (exportInfo) => {
     const historyItem = {
-      id: Date.now(),
+      id: createExportId(),
       ...exportInfo,
       timestamp: new Date(),
     };
@@ -463,7 +464,7 @@ export const useDataExport = () => {
 
   const scheduleExport = (schedule) => {
     const scheduledItem = {
-      id: Date.now(),
+      id: createExportId(),
       ...schedule,
       createdAt: new Date(),
       nextRun: calculateNextRun(schedule.frequency),

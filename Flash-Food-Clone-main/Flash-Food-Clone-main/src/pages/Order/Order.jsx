@@ -1,4 +1,5 @@
 import { useCallback, useContext, useState, useEffect, useRef } from "react";
+import PropTypes from "prop-types";
 import "./Order.scss";
 import { StoreContext } from "../../context/StoreContext";
 import { useNavigate } from "react-router-dom";
@@ -403,6 +404,20 @@ const DeliveryMap = ({ value, onChange, restaurantLocation }) => {
       </div>
     </div>
   );
+};
+
+DeliveryMap.propTypes = {
+  value: PropTypes.shape({
+    lat: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
+    lng: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
+    address: PropTypes.string,
+  }).isRequired,
+  onChange: PropTypes.func.isRequired,
+  restaurantLocation: PropTypes.shape({
+    lat: PropTypes.number.isRequired,
+    lng: PropTypes.number.isRequired,
+    name: PropTypes.string,
+  }),
 };
 
 const Order = () => {
