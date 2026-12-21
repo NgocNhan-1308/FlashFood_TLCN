@@ -29,7 +29,7 @@ const ProtectedRoute = ({ children, isLoggedIn, redirectTo = "/login" }) => {
 
 // App Content Component với notifications
 const AppContent = ({ url, isLoggedIn }) => {
-  const { success, error, warning, info } = useNotification();
+  const { error } = useNotification();
 
   // Global error handler
   useEffect(() => {

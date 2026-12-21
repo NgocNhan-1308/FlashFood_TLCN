@@ -144,7 +144,6 @@ export const FormTextarea = ({
 export const FileUpload = ({
   label,
   name,
-  value,
   onChange,
   accept = "image/*",
   required = false,

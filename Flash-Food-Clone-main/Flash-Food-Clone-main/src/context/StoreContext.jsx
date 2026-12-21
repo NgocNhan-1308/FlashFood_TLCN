@@ -1,4 +1,5 @@
 import { createContext, useEffect, useState } from "react";
+import PropTypes from "prop-types";
 import axios from "axios";
 
 export const StoreContext = createContext(null);
@@ -218,6 +219,10 @@ const StoreContextProvider = (props) => {
   };
 
   return <StoreContext.Provider value={contextValue}>{props.children}</StoreContext.Provider>;
+};
+
+StoreContextProvider.propTypes = {
+  children: PropTypes.node,
 };
 
 export default StoreContextProvider;

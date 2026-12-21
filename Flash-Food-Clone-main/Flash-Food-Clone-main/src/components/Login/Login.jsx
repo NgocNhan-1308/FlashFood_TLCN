@@ -1,4 +1,5 @@
 import { useState, useContext } from "react";
+import PropTypes from "prop-types";
 import "./Login.scss";
 import { assets } from "../../assets/assets";
 import { StoreContext } from "../../context/StoreContext";
@@ -213,6 +214,10 @@ const Login = ({ setShowLogin }) => {
       </div>
     </div>
   );
+};
+
+Login.propTypes = {
+  setShowLogin: PropTypes.func.isRequired,
 };
 
 export default Login;

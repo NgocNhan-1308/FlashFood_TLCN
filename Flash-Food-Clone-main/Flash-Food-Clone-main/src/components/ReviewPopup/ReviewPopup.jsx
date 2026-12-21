@@ -91,7 +91,7 @@ const ReviewPopup = ({
       } else {
         setError(response.data.message);
       }
-    } catch (err) {
+    } catch {
       setError("Có lỗi xảy ra, vui lòng thử lại");
     } finally {
       setLoading(false);

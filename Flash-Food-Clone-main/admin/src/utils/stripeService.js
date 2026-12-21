@@ -105,7 +105,7 @@ class StripeService {
   }
 
   // Create payment form
-  createPaymentForm(elements, clientSecret) {
+  createPaymentForm(elements) {
     const paymentElement = elements.create('payment', {
       layout: 'tabs',
       paymentMethodOrder: ['card', 'apple_pay', 'google_pay']

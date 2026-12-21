@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
+import PropTypes from "prop-types";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
   Elements,
@@ -114,6 +115,14 @@ const PaymentForm = ({ clientSecret, orderId, amount, onSuccess, onError }) => {
   );
 };
 
+PaymentForm.propTypes = {
+  clientSecret: PropTypes.string.isRequired,
+  orderId: PropTypes.string.isRequired,
+  amount: PropTypes.number.isRequired,
+  onSuccess: PropTypes.func,
+  onError: PropTypes.func,
+};
+
 // Component chính
 const Payment = () => {
   const location = useLocation();
@@ -139,7 +148,7 @@ const Payment = () => {
     }
   }, [location, navigate]);
 
-  const handlePaymentSuccess = (paymentIntent) => {
+  const handlePaymentSuccess = () => {
     alert("Thanh toán thành công!");
     navigate("/myorders");
   };

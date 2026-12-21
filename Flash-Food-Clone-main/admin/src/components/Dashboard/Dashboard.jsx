@@ -30,7 +30,6 @@ const Dashboard = ({ url = "http://localhost:4000" }) => {
   });
   const [loading, setLoading] = useState(true);
   const [dateRange, setDateRange] = useState("7days");
-  const [selectedMetric, setSelectedMetric] = useState("revenue");
   const [autoRefresh, setAutoRefresh] = useState(false);
   const [refreshInterval, setRefreshInterval] = useState(30000);
 

@@ -1,4 +1,5 @@
 import { useContext } from "react";
+import PropTypes from "prop-types";
 import "./Menu.scss";
 import { StoreContext } from "../../context/StoreContext";
 import { menu_list } from "../../assets/assets";
@@ -98,6 +99,11 @@ const Menu = ({ category, setCategory }) => {
       </div>
     </section>
   );
+};
+
+Menu.propTypes = {
+  category: PropTypes.string.isRequired,
+  setCategory: PropTypes.func.isRequired,
 };
 
 export default Menu;

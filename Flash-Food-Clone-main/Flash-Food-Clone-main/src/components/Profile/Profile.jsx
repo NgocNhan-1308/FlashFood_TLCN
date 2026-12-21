@@ -1,4 +1,4 @@
-import React, { useContext, useState, useEffect, useRef } from "react";
+import { useContext, useState, useEffect, useRef } from "react";
 import "./Profile.scss";
 import { StoreContext } from "../../context/StoreContext";
 import { assets } from "../../assets/assets";

@@ -1,11 +1,8 @@
-import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "./Careers.scss";
 
 const Careers = () => {
   const navigate = useNavigate();
-  const [selectedJob, setSelectedJob] = useState(null);
-
   const jobs = [
     {
       id: 1,
@@ -70,13 +67,11 @@ const Careers = () => {
   ];
 
   const handleApply = (job) => {
-    setSelectedJob(job);
     // Chuyển đến form ứng tuyển
     navigate("/apply", { state: { job } });
   };
 
   const handleViewDetails = (job) => {
-    setSelectedJob(job);
     // Hiển thị modal hoặc chuyển trang chi tiết
     navigate(`/careers/${job.id}`, { state: { job } });
   };

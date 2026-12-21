@@ -1,4 +1,3 @@
-import React from "react";
 import "./ShippingPolicy.scss";
 
 const ShippingPolicy = () => {
