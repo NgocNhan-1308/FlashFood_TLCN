@@ -1,6 +1,6 @@
 // frontend/src/components/Notifications/NotificationDropdown.jsx
-import React from "react";
-import { useNotifications } from "../../context/NotificationContext";
+import PropTypes from "prop-types";
+import { useNotifications } from "../NotificationContext/notificationContext.js";
 import NotificationItem from "./NotificationItem";
 import "./NotificationDropdown.scss";
 
@@ -50,6 +50,10 @@ const NotificationDropdown = ({ onClose }) => {
       )}
     </div>
   );
+};
+
+NotificationDropdown.propTypes = {
+  onClose: PropTypes.func.isRequired,
 };
 
 export default NotificationDropdown;

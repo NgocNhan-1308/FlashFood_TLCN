@@ -1,4 +1,4 @@
-import { useContext, useEffect, useRef, useState } from "react";
+import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { StoreContext } from "../../context/StoreContext";
 import axios from "axios";
@@ -25,7 +25,7 @@ const OrderDetail = () => {
   console.log("🔍 OrderDetail - orderId:", orderId);
   console.log("🔍 OrderDetail - isAuthenticated:", isAuthenticated);
 
-  const fetchOrderDetail = async () => {
+  const fetchOrderDetail = useCallback(async () => {
     if (!isAuthenticated) {
       navigate("/login");
       return;
@@ -74,7 +74,7 @@ const OrderDetail = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [isAuthenticated, logout, navigate, orderId, token, url]);
 
   // Mở modal xác nhận hủy đơn
   const openCancelModal = () => {
@@ -183,7 +183,7 @@ const OrderDetail = () => {
       setLoading(false);
       setError("Không tìm thấy mã đơn hàng");
     }
-  }, [orderId]);
+  }, [fetchOrderDetail, orderId]);
 
   if (loading) {
     return (
@@ -348,11 +348,22 @@ const OrderDetail = () => {
           </div>
         )}
 
-        {order.status === "delivered" && (
+        {[
+          "pending",
+          "pending_payment",
+          "confirmed",
+          "processing",
+          "shipped",
+          "delivered",
+        ].includes(order.status) && (
           <div className="action-section">
             <button
               className="review-btn"
-              onClick={() => alert("Tính năng đánh giá đang phát triển")}
+              onClick={() => {
+                const foodId =
+                  order.items?.[0]?.foodId?._id || order.items?.[0]?.foodId;
+                if (foodId) navigate(`/product/${foodId}#reviews`);
+              }}
             >
               ⭐ Đánh giá đơn hàng
             </button>

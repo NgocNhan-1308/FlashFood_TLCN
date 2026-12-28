@@ -21,6 +21,9 @@ const ReviewPopup = ({
   const [comment, setComment] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [canReview, setCanReview] = useState(false);
+  const [hasReviewed, setHasReviewed] = useState(false);
+  const [reviewAccessChecked, setReviewAccessChecked] = useState(false);
 
   const fetchReviews = useCallback(async () => {
     try {
@@ -33,10 +36,28 @@ const ReviewPopup = ({
         setTotalReviews(nextCount);
         onRatingChange?.(nextAverage, nextCount);
       }
+      if (token) {
+        const accessResponse = await axios.get(
+          `${url}/api/review/my-review/${foodId}`,
+          {
+            withCredentials: true,
+            headers: { token },
+          },
+        );
+        if (accessResponse.data.success) {
+          setCanReview(accessResponse.data.canReview);
+          setHasReviewed(Boolean(accessResponse.data.review));
+          setReviewAccessChecked(true);
+        }
+      } else {
+        setCanReview(false);
+        setHasReviewed(false);
+        setReviewAccessChecked(false);
+      }
     } catch (err) {
       console.error("Error fetching reviews:", err);
     }
-  }, [foodId, onRatingChange, url]);
+  }, [foodId, onRatingChange, token, url]);
 
   useEffect(() => {
     fetchReviews();
@@ -91,7 +112,7 @@ const ReviewPopup = ({
       } else {
         setError(response.data.message);
       }
-    } catch (err) {
+    } catch {
       setError("Có lỗi xảy ra, vui lòng thử lại");
     } finally {
       setLoading(false);
@@ -109,8 +130,10 @@ const ReviewPopup = ({
     ));
   };
 
-  const formatDate = (dateStr) => {
-    return new Date(dateStr).toLocaleDateString("vi-VN", {
+  const formatDate = (dateValue) => {
+    const date = new Date(dateValue);
+    if (!dateValue || Number.isNaN(date.getTime())) return "Chưa rõ ngày";
+    return date.toLocaleDateString("vi-VN", {
       day: "2-digit",
       month: "2-digit",
       year: "numeric",
@@ -153,7 +176,7 @@ const ReviewPopup = ({
           </div>
         </div>
 
-        {token && (
+        {token && reviewAccessChecked && canReview && !hasReviewed && (
           <form className="review-form" onSubmit={handleSubmit}>
             <p className="form-label">Đánh giá của bạn:</p>
             <div className="star-input">
@@ -195,6 +218,16 @@ const ReviewPopup = ({
             </button>
           </form>
         )}
+        {token && reviewAccessChecked && !canReview && !hasReviewed && (
+          <p className="review-purchase-notice">
+            Bạn cần đặt món này trước khi viết đánh giá.
+          </p>
+        )}
+        {hasReviewed && (
+          <p className="review-purchase-notice">
+            Bạn đã gửi đánh giá cho món này.
+          </p>
+        )}
 
         <div className="review-list">
           {reviews.length === 0 ? (
@@ -210,7 +243,7 @@ const ReviewPopup = ({
                       {review.userId?.name || "Ẩn danh"}
                     </span>
                     <span className="review-date">
-                      {formatDate(review.date)}
+                      {formatDate(review.createdAt || review.date)}
                     </span>
                   </div>
                   <div className="review-stars">

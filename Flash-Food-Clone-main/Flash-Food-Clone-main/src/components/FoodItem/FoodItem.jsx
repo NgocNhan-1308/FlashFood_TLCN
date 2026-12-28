@@ -1,4 +1,5 @@
 import { useCallback, useContext, useState } from "react";
+import PropTypes from "prop-types";
 import "./FoodItem.scss";
 import { assets } from "../../assets/assets";
 import { StoreContext } from "../../context/StoreContext";
@@ -43,7 +44,7 @@ const FoodItem = ({
   };
 
   // Hiển thị toast notification
-  const showNotification = (message, type = "success") => {
+  const showNotification = (message) => {
     setToastMessage(message);
     setShowToast(true);
     setTimeout(() => {
@@ -63,7 +64,7 @@ const FoodItem = ({
 
   const handleRemoveFromCart = () => {
     removeFromCart(id);
-    showNotification(`🗑️ Đã xóa ${name} khỏi giỏ hàng`, "remove");
+    showNotification(`🗑️ Đã xóa ${name} khỏi giỏ hàng`);
   };
 
   const numericRating = Number.isFinite(Number(rating))
@@ -212,6 +213,17 @@ const FoodItem = ({
       )}
     </>
   );
+};
+
+FoodItem.propTypes = {
+  id: PropTypes.string.isRequired,
+  name: PropTypes.string.isRequired,
+  price: PropTypes.number.isRequired,
+  description: PropTypes.string,
+  image: PropTypes.string,
+  rating: PropTypes.number,
+  ratingCount: PropTypes.number,
+  distanceKm: PropTypes.number,
 };
 
 export default FoodItem;

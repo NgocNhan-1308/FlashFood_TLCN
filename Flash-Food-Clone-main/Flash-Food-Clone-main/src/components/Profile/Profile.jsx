@@ -1,4 +1,4 @@
-import React, { useContext, useState, useEffect, useRef } from "react";
+import { useCallback, useContext, useState, useEffect, useRef } from "react";
 import "./Profile.scss";
 import { StoreContext } from "../../context/StoreContext";
 import { assets } from "../../assets/assets";
@@ -8,6 +8,16 @@ import {
   hasStreetAddressParts,
   isCoordinateAddress,
 } from "../../utils/address";
+
+const fetchWithTimeout = async (url, options = {}) => {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 10000);
+  try {
+    return await fetch(url, { ...options, signal: controller.signal });
+  } finally {
+    clearTimeout(timeout);
+  }
+};
 
 const loadLeaflet = () => {
   if (window.L) return Promise.resolve(window.L);
@@ -19,6 +29,16 @@ const loadLeaflet = () => {
     document.head.appendChild(css);
   }
   return new Promise((resolve, reject) => {
+    const existingScript = document.querySelector("script[data-profile-map]");
+    if (existingScript) {
+      existingScript.addEventListener("load", () => resolve(window.L), { once: true });
+      existingScript.addEventListener(
+        "error",
+        () => reject(new Error("Không thể tải bản đồ")),
+        { once: true },
+      );
+      return;
+    }
     const script = document.createElement("script");
     script.src = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
     script.dataset.profileMap = "true";
@@ -28,8 +48,51 @@ const loadLeaflet = () => {
   });
 };
 
+const searchAddressSuggestions = async (query) => {
+  let photonSuggestions = [];
+  try {
+    const photonResponse = await fetchWithTimeout(
+      `https://photon.komoot.io/api/?q=${encodeURIComponent(query)}&limit=6&lang=vi`,
+    );
+    if (!photonResponse.ok) throw new Error("Photon search failed");
+    const photonResult = await photonResponse.json();
+    photonSuggestions = (photonResult.features || [])
+      .map((feature, index) => {
+        const properties = feature.properties || {};
+        const coordinates = feature.geometry?.coordinates;
+        if (!Array.isArray(coordinates) || coordinates.length !== 2) return null;
+        return {
+          place_id: properties.osm_id || `${coordinates.join("-")}-${index}`,
+          lat: String(coordinates[1]),
+          lon: String(coordinates[0]),
+          display_name:
+            formatVietnameseAddress(properties) ||
+            [properties.name, properties.city, properties.country]
+              .filter(Boolean)
+              .join(", "),
+        };
+      })
+      .filter((suggestion) => suggestion?.display_name);
+  } catch (error) {
+    console.warn("Photon không tìm được địa chỉ, chuyển sang Nominatim:", error.message);
+  }
+  if (photonSuggestions.length) return photonSuggestions;
+
+  const nominatimResponse = await fetchWithTimeout(
+    `https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=6&countrycodes=vn&accept-language=vi&q=${encodeURIComponent(query)}`,
+    { headers: { "Accept-Language": "vi" } },
+  );
+  if (!nominatimResponse.ok) throw new Error("Không thể tìm địa chỉ");
+  const nominatimResults = await nominatimResponse.json();
+  return nominatimResults.map((result) => ({
+    ...result,
+    display_name:
+      formatVietnameseAddress(result.address) || result.display_name,
+  }));
+};
+
 const reverseGeocodeAddress = async ({ lat, lng }) => {
-  const response = await fetch(
+  const response = await fetchWithTimeout(
     `https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&lat=${lat}&lon=${lng}&zoom=18&accept-language=vi`,
     { headers: { "Accept-Language": "vi" } },
   );
@@ -68,6 +131,7 @@ const Profile = () => {
   const addressMarker = useRef(null);
   const suggestionTimer = useRef(null);
   const addressLookupId = useRef(0);
+  const initialLocationRef = useRef(null);
 
   const [userData, setUserData] = useState({
     name: "",
@@ -83,8 +147,12 @@ const Profile = () => {
   });
 
   const [imagePreview, setImagePreview] = useState(assets.profile_icon);
+  initialLocationRef.current = {
+    latitude: userData.latitude,
+    longitude: userData.longitude,
+  };
 
-  const fetchUserData = async (showErrorAlert = false) => {
+  const fetchUserData = useCallback(async (showErrorAlert = false) => {
     if (!isAuthenticated) return;
     setFetchLoading(true);
     setError(null);
@@ -185,7 +253,14 @@ const Profile = () => {
     } finally {
       setFetchLoading(false);
     }
-  };
+  }, [
+    getProfileImageUrl,
+    isAuthenticated,
+    logout,
+    setUserImage,
+    setUserName,
+    url,
+  ]);
 
   useEffect(() => {
     if (isAuthenticated) {
@@ -193,13 +268,14 @@ const Profile = () => {
     } else {
       setFetchLoading(false);
     }
-  }, [isAuthenticated]);
+  }, [fetchUserData, isAuthenticated]);
 
   const handleInputChange = (e) => {
     setUserData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
     if (successMessage) setSuccessMessage("");
     if (error) setError(null);
     if (e.target.name === "address") {
+      const lookupId = ++addressLookupId.current;
       setAddressVerified(false);
       setAddressStatus("");
       setAddressLocation({ lat: null, lng: null });
@@ -207,44 +283,72 @@ const Profile = () => {
 
       clearTimeout(suggestionTimer.current);
       const query = e.target.value.trim();
-      if (query.length < 3) return;
+      if (query.length < 3) {
+        setSearchingAddress(false);
+        return;
+      }
       suggestionTimer.current = setTimeout(async () => {
+        setSearchingAddress(true);
         try {
-          setSearchingAddress(true);
-          const photonResponse = await fetch(
-            `https://photon.komoot.io/api/?q=${encodeURIComponent(query)}&limit=6&lang=vi`,
+          const results = await searchAddressSuggestions(query);
+          if (lookupId !== addressLookupId.current) return;
+          setAddressSuggestions(results);
+          setAddressStatus(
+            results.length ? "" : "Không tìm thấy địa chỉ phù hợp. Hãy thử nhập tên đường và phường.",
           );
-          if (photonResponse.ok) {
-            const photonResult = await photonResponse.json();
-            const results = (photonResult.features || []).map((feature, index) => {
-              const properties = feature.properties || {};
-              const displayName = formatVietnameseAddress(properties);
-              return {
-                place_id: properties.osm_id || `${feature.geometry.coordinates.join("-")}-${index}`,
-                lat: String(feature.geometry.coordinates[1]),
-                lon: String(feature.geometry.coordinates[0]),
-                display_name: displayName || query,
-              };
-            });
-            setAddressSuggestions(results);
-            return;
-          }
-
-          const nominatimResponse = await fetch(
-            `https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=6&countrycodes=vn&accept-language=vi&q=${encodeURIComponent(query)}`,
-            { headers: { "Accept-Language": "vi" } },
-          );
-          const results = await nominatimResponse.json();
-          setAddressSuggestions(results.map((result) => ({
-            ...result,
-            display_name: formatVietnameseAddress(result.address) || result.display_name,
-          })));
-        } catch {
+        } catch (lookupError) {
+          if (lookupId !== addressLookupId.current) return;
           setAddressSuggestions([]);
+          setAddressStatus(
+            lookupError.name === "AbortError"
+              ? "Tìm địa chỉ quá thời gian. Vui lòng thử lại."
+              : "Không thể tìm địa chỉ lúc này. Vui lòng thử lại.",
+          );
         } finally {
-          setSearchingAddress(false);
+          if (lookupId === addressLookupId.current) {
+            setSearchingAddress(false);
+          }
         }
       }, 450);
+    }
+  };
+
+  const searchAddressOnMap = async (event) => {
+    event.preventDefault();
+    const query = userData.address.trim();
+    if (query.length < 3) {
+      setAddressStatus("Nhập ít nhất 3 ký tự để tìm địa chỉ.");
+      return;
+    }
+
+    const lookupId = ++addressLookupId.current;
+    clearTimeout(suggestionTimer.current);
+    setSearchingAddress(true);
+    setAddressVerified(false);
+    setAddressLocation({ lat: null, lng: null });
+    setAddressStatus("Đang tìm địa chỉ...");
+    try {
+      const results = await searchAddressSuggestions(query);
+      if (lookupId !== addressLookupId.current) return;
+      setAddressSuggestions(results);
+      if (!results.length) {
+        setAddressStatus("Không tìm thấy địa chỉ. Thử nhập thêm phường hoặc quận.");
+      } else if (results.length === 1) {
+        selectAddressSuggestion(results[0]);
+      } else {
+        setAddressStatus("Chọn một địa chỉ trong danh sách để ghim lên bản đồ.");
+      }
+    } catch (lookupError) {
+      if (lookupId !== addressLookupId.current) return;
+      setAddressStatus(
+        lookupError.name === "AbortError"
+          ? "Tìm địa chỉ quá thời gian. Vui lòng thử lại."
+          : "Không thể tìm địa chỉ lúc này. Vui lòng thử lại.",
+      );
+    } finally {
+      if (lookupId === addressLookupId.current) {
+        setSearchingAddress(false);
+      }
     }
   };
 
@@ -260,18 +364,20 @@ const Profile = () => {
     if (!isEditing) return;
 
     let cancelled = false;
+    let mapSizeTimer;
     loadLeaflet().then((L) => {
       if (cancelled || !mapRef.current || mapInstance.current) return;
 
+      const initialLocation = initialLocationRef.current;
       const hasLocation =
-        userData.latitude !== null &&
-        userData.latitude !== undefined &&
-        userData.longitude !== null &&
-        userData.longitude !== undefined &&
-        Number.isFinite(Number(userData.latitude)) &&
-        Number.isFinite(Number(userData.longitude));
+        initialLocation.latitude !== null &&
+        initialLocation.latitude !== undefined &&
+        initialLocation.longitude !== null &&
+        initialLocation.longitude !== undefined &&
+        Number.isFinite(Number(initialLocation.latitude)) &&
+        Number.isFinite(Number(initialLocation.longitude));
       const initial = hasLocation
-        ? [Number(userData.latitude), Number(userData.longitude)]
+        ? [Number(initialLocation.latitude), Number(initialLocation.longitude)]
         : [10.7769, 106.7009];
 
       const map = L.map(mapRef.current).setView(initial, hasLocation ? 16 : 13);
@@ -284,6 +390,7 @@ const Profile = () => {
       if (hasLocation) {
         addressMarker.current = L.marker(initial).addTo(map);
       }
+      mapSizeTimer = setTimeout(() => map.invalidateSize(), 100);
 
       map.on("click", async (event) => {
         const selected = { lat: event.latlng.lat, lng: event.latlng.lng };
@@ -321,7 +428,7 @@ const Profile = () => {
         }
 
         try {
-          const response = await fetch(
+          const response = await fetchWithTimeout(
             `https://photon.komoot.io/reverse?lon=${selected.lng}&lat=${selected.lat}&lang=vi`,
           );
           if (response.ok) {
@@ -354,6 +461,7 @@ const Profile = () => {
 
     return () => {
       cancelled = true;
+      clearTimeout(mapSizeTimer);
       addressLookupId.current += 1;
       if (mapInstance.current) {
         mapInstance.current.remove();
@@ -677,7 +785,10 @@ const Profile = () => {
                 <label>📍 Địa chỉ hiện tại</label>
                 {isEditing ? (
                   <div className="profile-address-picker">
-                    <div className="profile-address-search">
+                    <form
+                      className="profile-address-search"
+                      onSubmit={searchAddressOnMap}
+                    >
                       <input
                         type="text"
                         name="address"
@@ -686,8 +797,10 @@ const Profile = () => {
                         placeholder="Nhập số nhà, tên đường, phường, quận..."
                         autoComplete="off"
                       />
-                      {searchingAddress && <span className="address-searching">Đang tìm...</span>}
-                    </div>
+                      <button type="submit" disabled={searchingAddress}>
+                        {searchingAddress ? "Đang tìm..." : "Tìm"}
+                      </button>
+                    </form>
                     {addressSuggestions.length > 0 && (
                       <div className="address-suggestions">
                         {addressSuggestions.map((suggestion) => (

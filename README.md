@@ -20,13 +20,15 @@ Flash-Food-Clone-main/
 
 ## Yêu cầu
 
-- Node.js **20.19+** (hoặc phiên bản 22.12+)
+- Node.js **22.12.0** (các thư mục ứng dụng khai báo phiên bản này trong `.nvmrc`)
 - npm
 - MongoDB cục bộ hoặc MongoDB Atlas
 
 ## Cài đặt và chạy
 
 Mở ba terminal riêng tại thư mục repository đã clone.
+Trước khi cài dependencies, chuyển sang Node.js `22.12.0` theo tệp `.nvmrc`
+của từng ứng dụng (với nvm, chạy `nvm use 22.12.0`).
 
 ### 1. Backend
 
@@ -134,9 +136,10 @@ cho các model được import trong bộ test; đây chưa phải độ phủ c
 ## CI và triển khai
 
 GitHub Actions workflow tại `.github/workflows/ci.yml` chạy kiểm thử backend,
-coverage và build riêng cho giao diện khách hàng và trang quản trị khi có push
-lên `main`, pull request vào `main`, hoặc chạy thủ công. Workflow dùng Node.js
-22.12.0 và lưu kết quả coverage cùng các gói build như artifacts của lần chạy.
+coverage, lint và build riêng cho giao diện khách hàng và trang quản trị khi có
+push lên `main`, pull request vào `main`, hoặc chạy thủ công. CI và local cùng
+lấy phiên bản Node.js `22.12.0` từ `.nvmrc`; kết quả coverage và các gói build
+được lưu dưới dạng artifacts.
 
 Workflow hiện chưa tự triển khai ứng dụng. Các tệp triển khai đã được chuẩn bị
 cho Vercel (hai giao diện) và Render (API); cần kết nối repository với các tài

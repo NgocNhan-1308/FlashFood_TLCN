@@ -17,7 +17,8 @@ import Login from "./components/Login/Login";
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { getCookie, removeCookie } from "./utils/cookieHelper";
-import { NotificationProvider, useNotification, NotificationUI } from "./components/Notifications/Notifications";
+import { NotificationProvider, NotificationUI } from "./components/Notifications/Notifications";
+import { useNotification } from "./components/Notifications/notificationHooks.js";
 
 // ========== PROTECTED ROUTE COMPONENT =================
 const ProtectedRoute = ({ children, isLoggedIn, redirectTo = "/login" }) => {
@@ -29,7 +30,7 @@ const ProtectedRoute = ({ children, isLoggedIn, redirectTo = "/login" }) => {
 
 // App Content Component với notifications
 const AppContent = ({ url, isLoggedIn }) => {
-  const { success, error, warning, info } = useNotification();
+  const { error } = useNotification();
 
   // Global error handler
   useEffect(() => {

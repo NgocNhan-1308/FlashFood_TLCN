@@ -5,7 +5,6 @@ import { toast } from "react-toastify";
 
 const Banner = ({ url }) => {
   const [banners, setBanners] = useState([]);
-  const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [editingId, setEditingId] = useState(null);
@@ -25,10 +24,8 @@ const Banner = ({ url }) => {
         withCredentials: true,
       });
       if (response.data.success) setBanners(response.data.banners);
-    } catch (error) {
+    } catch {
       toast.error("Lỗi tải banner");
-    } finally {
-      setLoading(false);
     }
   };
 
@@ -57,7 +54,7 @@ const Banner = ({ url }) => {
         resetForm();
         fetchBanners();
       }
-    } catch (error) {
+    } catch {
       toast.error("Lỗi khi lưu");
     }
   };
@@ -73,7 +70,7 @@ const Banner = ({ url }) => {
         toast.success("Đã xóa");
         fetchBanners();
       }
-    } catch (error) {
+    } catch {
       toast.error("Lỗi khi xóa");
     }
   };
@@ -94,8 +91,22 @@ const Banner = ({ url }) => {
   };
 
   useEffect(() => {
-    fetchBanners();
-  }, []);
+    let isActive = true;
+    axios
+      .get(`${url}/api/banner/list`, { withCredentials: true })
+      .then((response) => {
+        if (isActive && response.data.success) {
+          setBanners(response.data.banners);
+        }
+      })
+      .catch(() => {
+        if (isActive) toast.error("Lỗi tải banner");
+      });
+
+    return () => {
+      isActive = false;
+    };
+  }, [url]);
 
   return (
     <div className="banner-page">

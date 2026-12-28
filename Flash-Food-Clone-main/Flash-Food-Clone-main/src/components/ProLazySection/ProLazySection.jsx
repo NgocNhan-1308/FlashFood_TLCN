@@ -1,5 +1,6 @@
 // src/components/ProLazySection/ProLazySection.jsx
-import { Suspense, lazy, useState, useEffect } from "react";
+import { Suspense, useState, useEffect } from "react";
+import PropTypes from "prop-types";
 import { useLazyLoad } from "../../hooks/useLazyLoad";
 import "./ProLazySection.scss";
 
@@ -67,6 +68,14 @@ const ProLazySection = ({
       )}
     </div>
   );
+};
+
+ProLazySection.propTypes = {
+  component: PropTypes.func.isRequired,
+  fallback: PropTypes.elementType,
+  preloadDelay: PropTypes.number,
+  priority: PropTypes.bool,
+  rootMargin: PropTypes.string,
 };
 
 export default ProLazySection;

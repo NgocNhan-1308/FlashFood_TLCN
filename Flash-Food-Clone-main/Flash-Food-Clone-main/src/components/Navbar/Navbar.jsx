@@ -1,4 +1,5 @@
 import { useContext, useState, useRef, useEffect } from "react";
+import PropTypes from "prop-types";
 import "./Navbar.scss";
 import { assets } from "../../assets/assets";
 import { Link, useNavigate, useLocation } from "react-router-dom";
@@ -403,6 +404,10 @@ const Navbar = ({ setShowLogin }) => {
       </div>
     </nav>
   );
+};
+
+Navbar.propTypes = {
+  setShowLogin: PropTypes.func.isRequired,
 };
 
 export default Navbar;

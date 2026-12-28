@@ -372,20 +372,31 @@ $transition-fast: all 0.2s ease;
   gap: 10px;
 
   .profile-address-search {
-    position: relative;
+    display: flex;
+    min-width: 0;
   }
 
   .profile-address-search input {
-    width: 100%;
+    min-width: 0;
+    width: auto !important;
+    flex: 1;
+    border-radius: 12px 0 0 12px !important;
   }
 
-  .address-searching {
-    position: absolute;
-    right: 12px;
-    top: 50%;
-    transform: translateY(-50%);
-    color: #8b9390;
-    font-size: 12px;
+  .profile-address-search button {
+    min-width: 72px;
+    height: 52px;
+    border: 0;
+    border-radius: 0 12px 12px 0;
+    background: $primary-orange;
+    color: $white;
+    font-weight: 700;
+    cursor: pointer;
+
+    &:disabled {
+      cursor: wait;
+      opacity: 0.75;
+    }
   }
 
   .address-suggestions {
@@ -428,6 +439,7 @@ $transition-fast: all 0.2s ease;
     border: 1px solid #dde4df;
     border-radius: 14px;
     overflow: hidden;
+    background: #eef2ef;
   }
 
   .profile-address-status {

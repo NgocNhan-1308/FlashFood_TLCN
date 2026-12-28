@@ -23,11 +23,39 @@ export const sendNotification = async (req, res) => {
 
     await notification.save();
 
+    if (global.broadcastNotification) {
+      global.broadcastNotification(notification);
+    }
+
     res.json({ success: true, message: "Đã gửi thông báo thành công!" });
   } catch (error) {
     console.error("Send notification error:", error);
     res.status(500).json({ success: false, message: "Lỗi khi gửi thông báo" });
   }
+};
+
+export const notificationStream = (req, res) => {
+  res.writeHead(200, {
+    "Content-Type": "text/event-stream",
+    "Cache-Control": "no-cache, no-transform",
+    Connection: "keep-alive",
+    "X-Accel-Buffering": "no",
+    "Access-Control-Allow-Credentials": "true",
+  });
+
+  const connection = { res };
+  if (!global.adminSseConnections) {
+    global.adminSseConnections = new Set();
+  }
+  global.adminSseConnections.add(connection);
+
+  res.write(
+    `data: ${JSON.stringify({ type: "connected", timestamp: new Date().toISOString() })}\n\n`,
+  );
+
+  req.on("close", () => {
+    global.adminSseConnections?.delete(connection);
+  });
 };
 
 // Lấy danh sách thông báo (admin)

@@ -1,5 +1,6 @@
 // src/components/LazySection/LazySection.jsx
 import { Suspense, useEffect, useState, useRef } from "react";
+import PropTypes from "prop-types";
 import "./LazySection.scss";
 
 const LazySection = ({
@@ -50,5 +51,13 @@ const DefaultLoader = () => (
     <div className="loader-dot"></div>
   </div>
 );
+
+LazySection.propTypes = {
+  children: PropTypes.node,
+  component: PropTypes.elementType,
+  fallback: PropTypes.node,
+  threshold: PropTypes.number,
+  rootMargin: PropTypes.string,
+};
 
 export default LazySection;

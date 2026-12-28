@@ -1,5 +1,7 @@
-import React, { useState, useRef } from "react";
+import React, { useState } from "react";
 import "./DataExport.scss";
+
+const createExportId = () => crypto.randomUUID();
 
 // Data Export Component
 export const DataExport = ({
@@ -19,7 +21,6 @@ export const DataExport = ({
     compression: false,
   });
   const [exportHistory, setExportHistory] = useState([]);
-  const fileInputRef = useRef(null);
 
   // Format data for export
   const formatData = (data, format) => {
@@ -126,7 +127,7 @@ export const DataExport = ({
   // Add to export history
   const addToHistory = (format, recordCount) => {
     const historyItem = {
-      id: Date.now(),
+      id: createExportId(),
       filename: `${filename}_${new Date().toISOString().split("T")[0]}`,
       format,
       recordCount,
@@ -444,54 +445,6 @@ export const ExportButton = ({
       {children}
     </button>
   );
-};
-
-// Export Hook
-export const useDataExport = () => {
-  const [exportHistory, setExportHistory] = useState([]);
-  const [scheduledExports, setScheduledExports] = useState([]);
-
-  const addToHistory = (exportInfo) => {
-    const historyItem = {
-      id: Date.now(),
-      ...exportInfo,
-      timestamp: new Date(),
-    };
-
-    setExportHistory((prev) => [historyItem, ...prev.slice(0, 9)]);
-  };
-
-  const scheduleExport = (schedule) => {
-    const scheduledItem = {
-      id: Date.now(),
-      ...schedule,
-      createdAt: new Date(),
-      nextRun: calculateNextRun(schedule.frequency),
-    };
-
-    setScheduledExports((prev) => [...prev, scheduledItem]);
-  };
-
-  const calculateNextRun = (frequency) => {
-    const now = new Date();
-    switch (frequency) {
-      case "daily":
-        return new Date(now.getTime() + 24 * 60 * 60 * 1000);
-      case "weekly":
-        return new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
-      case "monthly":
-        return new Date(now.getFullYear(), now.getMonth() + 1, now.getDate());
-      default:
-        return now;
-    }
-  };
-
-  return {
-    exportHistory,
-    scheduledExports,
-    addToHistory,
-    scheduleExport,
-  };
 };
 
 export default DataExport;

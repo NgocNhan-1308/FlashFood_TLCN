@@ -313,7 +313,7 @@ export const SearchResults = ({
 };
 
 // Search Hook for real-time search
-export const useSearch = (data, searchKeys = ["name", "email"]) => {
+const useSearch = (data, searchKeys = ["name", "email"]) => {
   const [searchTerm, setSearchTerm] = useState("");
   const [filters, setFilters] = useState({});
 

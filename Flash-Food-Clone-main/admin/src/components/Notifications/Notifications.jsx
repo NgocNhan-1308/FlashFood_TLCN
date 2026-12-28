@@ -2,38 +2,69 @@ import React, {
   useState,
   useEffect,
   useRef,
-  createContext,
-  useContext,
+  useCallback,
 } from "react";
 import "./Notifications.scss";
 import notificationService from "../../utils/notificationService";
+import { NotificationContext, useNotifications } from "./notificationHooks.js";
 
-// Notification Context
-const NotificationContext = createContext();
-
-export const useNotifications = () => {
-  const context = useContext(NotificationContext);
-  if (!context) {
-    throw new Error(
-      "useNotifications must be used within NotificationProvider",
-    );
+const playNotificationSound = () => {
+  try {
+    const audio = new Audio("/notification-sound.mp3");
+    audio.volume = 0.3;
+    audio.play().catch(() => {
+      // Ignore errors if sound file doesn't exist
+    });
+  } catch {
+    // Ignore sound errors
   }
-  return context;
 };
+
+const generateNotificationId = () =>
+  Date.now().toString(36) + Math.random().toString(36).substr(2);
 
 // Notification Provider
 export const NotificationProvider = ({ children }) => {
   const [notifications, setNotifications] = useState([]);
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [showNotificationCenter, setShowNotificationCenter] = useState(false);
-  const [url, setUrl] = useState(null);
+  const url = import.meta.env.VITE_API_URL || window.location.origin;
+  const soundEnabledRef = useRef(soundEnabled);
 
-  // Lấy URL từ props hoặc environment
   useEffect(() => {
-    // Lấy URL từ window.location hoặc từ props
-    const baseUrl = window.location.origin;
-    setUrl(baseUrl);
+    soundEnabledRef.current = soundEnabled;
+  }, [soundEnabled]);
+
+  const removeNotification = useCallback((id) => {
+    setNotifications((prev) => prev.filter((n) => n.id !== id));
   }, []);
+
+  // Add notification
+  const addNotification = useCallback((notification) => {
+    const id = generateNotificationId();
+    const newNotification = {
+      id,
+      timestamp: new Date(),
+      read: false,
+      ...notification,
+    };
+
+    setNotifications((prev) => [newNotification, ...prev]);
+
+    // Play sound if enabled
+    if (soundEnabledRef.current) {
+      playNotificationSound();
+    }
+
+    // Auto remove after 10 seconds for non-critical notifications
+    if (notification.type !== "error" && notification.type !== "order") {
+      setTimeout(() => {
+        removeNotification(id);
+      }, 10000);
+    }
+
+    return id;
+  }, [removeNotification]);
 
   // Kết nối đến real-time notifications
   useEffect(() => {
@@ -46,44 +77,7 @@ export const NotificationProvider = ({ children }) => {
     return () => {
       notificationService.disconnect();
     };
-  }, [url]);
-
-  // Generate unique ID for notifications
-  const generateId = () => {
-    return Date.now().toString(36) + Math.random().toString(36).substr(2);
-  };
-
-  // Add notification
-  const addNotification = (notification) => {
-    const id = generateId();
-    const newNotification = {
-      id,
-      timestamp: new Date(),
-      read: false,
-      ...notification,
-    };
-
-    setNotifications((prev) => [newNotification, ...prev]);
-
-    // Play sound if enabled
-    if (soundEnabled) {
-      playNotificationSound();
-    }
-
-    // Auto remove after 10 seconds for non-critical notifications
-    if (notification.type !== "error" && notification.type !== "order") {
-      setTimeout(() => {
-        removeNotification(id);
-      }, 10000);
-    }
-
-    return id;
-  };
-
-  // Remove notification
-  const removeNotification = (id) => {
-    setNotifications((prev) => prev.filter((n) => n.id !== id));
-  };
+  }, [url, addNotification]);
 
   // Mark as read
   const markAsRead = (id) => {
@@ -110,19 +104,6 @@ export const NotificationProvider = ({ children }) => {
   // Get notifications by type
   const getNotificationsByType = (type) => {
     return notifications.filter((n) => n.type === type);
-  };
-
-  // Play notification sound
-  const playNotificationSound = () => {
-    try {
-      const audio = new Audio("/notification-sound.mp3");
-      audio.volume = 0.3;
-      audio.play().catch(() => {
-        // Ignore errors if sound file doesn't exist
-      });
-    } catch (error) {
-      // Ignore sound errors
-    }
   };
 
   const value = {
@@ -342,37 +323,6 @@ export const NotificationUI = () => {
       )}
     </>
   );
-};
-
-// Hook for easy notification usage
-export const useNotification = () => {
-  const { addNotification } = useNotifications();
-
-  return {
-    success: (title, message, options = {}) =>
-      addNotification({ type: "success", title, message, ...options }),
-
-    error: (title, message, options = {}) =>
-      addNotification({ type: "error", title, message, ...options }),
-
-    warning: (title, message, options = {}) =>
-      addNotification({ type: "warning", title, message, ...options }),
-
-    info: (title, message, options = {}) =>
-      addNotification({ type: "info", title, message, ...options }),
-
-    order: (title, message, options = {}) =>
-      addNotification({ type: "order", title, message, ...options }),
-
-    user: (title, message, options = {}) =>
-      addNotification({ type: "user", title, message, ...options }),
-
-    system: (title, message, options = {}) =>
-      addNotification({ type: "system", title, message, ...options }),
-
-    payment: (title, message, options = {}) =>
-      addNotification({ type: "payment", title, message, ...options }),
-  };
 };
 
 export default NotificationProvider;

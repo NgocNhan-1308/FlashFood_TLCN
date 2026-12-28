@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React, { useCallback, useState, useEffect } from 'react'
 import './Settings.scss'
 import axios from 'axios'
 import { toast } from 'react-toastify'
@@ -43,7 +43,7 @@ const Settings = ({ url }) => {
     const [logoPreview, setLogoPreview] = useState(null)
     const [logoFile, setLogoFile] = useState(null)
 
-    const fetchSettings = async () => {
+    const fetchSettings = useCallback(async () => {
         setFetchLoading(true)
         try {
             const response = await axios.get(`${url}/api/settings`, { withCredentials: true })
@@ -61,7 +61,7 @@ const Settings = ({ url }) => {
         } finally {
             setFetchLoading(false)
         }
-    }
+    }, [url])
 
     const handleGeneralSubmit = async (e) => {
         e.preventDefault()
@@ -102,7 +102,7 @@ const Settings = ({ url }) => {
             } else {
                 toast.error(response.data.message || "Cập nhật thất bại")
             }
-        } catch (error) { 
+        } catch {
             toast.error("Lỗi cập nhật cài đặt thanh toán") 
         } finally { 
             setLoading(false) 
@@ -121,14 +121,14 @@ const Settings = ({ url }) => {
             } else {
                 toast.error(response.data.message || "Cập nhật thất bại")
             }
-        } catch (error) { 
+        } catch {
             toast.error("Lỗi cập nhật cài đặt thông báo") 
         } finally { 
             setLoading(false) 
         }
     }
 
-    useEffect(() => { fetchSettings() }, [])
+    useEffect(() => { fetchSettings() }, [fetchSettings])
 
     if (fetchLoading) {
         return (

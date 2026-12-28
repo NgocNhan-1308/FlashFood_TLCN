@@ -47,6 +47,117 @@ const normalizeFoodText = (value) =>
 const tokenizeFoodText = (value) =>
   normalizeFoodText(value).match(/[a-z0-9]+/g) || [];
 
+const hasCoordinates = (location) =>
+  location?.latitude !== null &&
+  location?.latitude !== undefined &&
+  location?.longitude !== null &&
+  location?.longitude !== undefined &&
+  Number.isFinite(Number(location.latitude)) &&
+  Number.isFinite(Number(location.longitude)) &&
+  Math.abs(Number(location.latitude)) <= 90 &&
+  Math.abs(Number(location.longitude)) <= 180;
+
+export const isNearbySearch = (message) =>
+  /\b(gan toi|gan nhat|quanh toi|xung quanh|near me|nearest)\b/.test(
+    normalizeFoodText(message),
+  );
+
+const calculateDistanceKm = (first, second) => {
+  const toRadians = (degrees) => (degrees * Math.PI) / 180;
+  const latitudeDifference = toRadians(second.latitude - first.latitude);
+  const longitudeDifference = toRadians(second.longitude - first.longitude);
+  const haversine =
+    Math.sin(latitudeDifference / 2) ** 2 +
+    Math.cos(toRadians(first.latitude)) *
+      Math.cos(toRadians(second.latitude)) *
+      Math.sin(longitudeDifference / 2) ** 2;
+
+  return 6371 * 2 * Math.atan2(Math.sqrt(haversine), Math.sqrt(1 - haversine));
+};
+
+export const getNearbyFoodRecommendations = (foods, userLocation) => {
+  const rankedFoods = foods
+    .filter(
+      (food) =>
+        food.latitude !== null &&
+        food.latitude !== undefined &&
+        food.longitude !== null &&
+        food.longitude !== undefined &&
+        Number.isFinite(Number(food.latitude)) &&
+        Number.isFinite(Number(food.longitude)) &&
+        Math.abs(Number(food.latitude)) <= 90 &&
+        Math.abs(Number(food.longitude)) <= 180,
+    )
+    .map((food) => ({
+      food,
+      distanceKm: calculateDistanceKm(userLocation, {
+        latitude: Number(food.latitude),
+        longitude: Number(food.longitude),
+      }),
+    }))
+    .sort(
+      (first, second) =>
+        first.distanceKm - second.distanceKm ||
+        (Number(second.food.rating) || 0) -
+          (Number(first.food.rating) || 0),
+    );
+
+  const seenLocations = new Set();
+  return rankedFoods
+    .filter(({ food }) => {
+      const locationKey = `${Number(food.latitude).toFixed(5)},${Number(food.longitude).toFixed(5)}`;
+      if (seenLocations.has(locationKey)) return false;
+      seenLocations.add(locationKey);
+      return true;
+    })
+    .slice(0, 4)
+    .map(({ food, distanceKm }) => ({
+      id: String(food._id),
+      name: food.name,
+      price: food.price,
+      image: food.image,
+      address: food.address,
+      distanceKm: Number(distanceKm.toFixed(1)),
+    }));
+};
+
+export const parsePriceFilter = (message) => {
+  const text = normalizeFoodText(message);
+  const amountMatch = text.match(
+    /(\d[\d.,]*)(?:\s*(k|nghin|ngan|trieu|m)\b)?/,
+  );
+  if (!amountMatch) return null;
+
+  const amount = Number(amountMatch[1].replace(/[.,]/g, ""));
+  if (!Number.isFinite(amount) || amount <= 0) return null;
+
+  const multiplier =
+    amountMatch[2] === "k" ||
+    amountMatch[2] === "nghin" ||
+    amountMatch[2] === "ngan"
+      ? 1000
+      : amountMatch[2] === "trieu" || amountMatch[2] === "m"
+        ? 1000000
+        : 1;
+  const value = amount * multiplier;
+  const maxMatch = text.match(
+    /\b(duoi|nho hon|toi da|khong qua|under|below|at most)\b/,
+  );
+  const minMatch = text.match(
+    /\b(tren|lon hon|toi thieu|it nhat|over|above|at least)\b|\btu\s+(?=\d)/,
+  );
+
+  if (maxMatch) {
+    const inclusive = /toi da|khong qua|at most/.test(maxMatch[0]);
+    return { operator: inclusive ? "$lte" : "$lt", value };
+  }
+  if (minMatch) {
+    const inclusive = /tu|toi thieu|it nhat|at least/.test(minMatch[0]);
+    return { operator: inclusive ? "$gte" : "$gt", value };
+  }
+  return null;
+};
+
 const foodQueryStopWords = new Set([
   "an",
   "ban",
@@ -82,7 +193,26 @@ const isFoodRelatedMessage = (message) => {
   return /\b(an|mon|do an|thuc don|menu|goi y|them an|doi bung)\b/.test(text);
 };
 
-const getFoodRecommendations = (message, foods) => {
+export const getFoodRecommendations = (message, foods, priceFilter = null) => {
+  if (priceFilter) {
+    const matchesPrice = {
+      $lt: (price) => price < priceFilter.value,
+      $lte: (price) => price <= priceFilter.value,
+      $gt: (price) => price > priceFilter.value,
+      $gte: (price) => price >= priceFilter.value,
+    }[priceFilter.operator];
+
+    return foods
+      .filter((food) => matchesPrice(Number(food.price)))
+      .slice(0, 4)
+      .map((food) => ({
+        id: String(food._id),
+        name: food.name,
+        price: food.price,
+        image: food.image,
+      }));
+  }
+
   const text = normalizeFoodText(message);
   const terms = [
     ...new Set(
@@ -130,8 +260,44 @@ const getFoodRecommendations = (message, foods) => {
   }));
 };
 
-const buildLocalAnswer = (message, orders, recommendations) => {
+const buildLocalAnswer = (
+  message,
+  orders,
+  recommendations,
+  priceFilter,
+  nearbySearch,
+  user,
+) => {
   const text = message.toLowerCase();
+
+  if (nearbySearch) {
+    if (!user) {
+      return "Bạn hãy đăng nhập để mình tìm quán dựa trên địa chỉ mặc định trong hồ sơ nhé.";
+    }
+    if (
+      !hasCoordinates(user)
+    ) {
+      return "Hồ sơ của bạn chưa có tọa độ địa chỉ mặc định. Hãy cập nhật địa chỉ và chọn vị trí trên bản đồ trong trang Hồ sơ, rồi thử lại nhé.";
+    }
+    return recommendations.length
+      ? "Dựa trên địa chỉ mặc định của bạn, đây là các quán gần nhất:"
+      : "Mình chưa tìm thấy quán nào có vị trí đã cập nhật. Bạn thử lại sau nhé.";
+  }
+
+  if (priceFilter) {
+    if (recommendations.length > 0) {
+      const comparison =
+        priceFilter.operator === "$lt"
+          ? "dưới"
+          : priceFilter.operator === "$lte"
+            ? "tối đa"
+            : priceFilter.operator === "$gt"
+              ? "trên"
+              : "từ";
+      return `Mình đã lọc các món ${comparison} ${formatPrice(priceFilter.value)} phù hợp với bạn:`;
+    }
+    return `Mình chưa tìm thấy món nào phù hợp với mức giá ${formatPrice(priceFilter.value)}. Bạn thử điều chỉnh mức giá nhé.`;
+  }
 
   if (/đơn hàng|theo dõi|tra cứu|đơn của tôi|trạng thái/.test(text)) {
     if (!orders.length) {
@@ -195,23 +361,58 @@ export const chatRespond = async (req, res) => {
       });
     }
 
-    const foods = await foodModel
-      .find({ isAvailable: { $ne: false } })
-      .populate("category")
-      .sort({ rating: -1 })
-      .limit(30)
-      .lean();
-    const recommendations = getFoodRecommendations(message, foods);
-
+    const priceFilter = parsePriceFilter(message);
+    const nearbySearch = isNearbySearch(message);
     const userId = getOptionalUserId(req);
     let orders = [];
     let user = null;
     if (userId) {
       [orders, user] = await Promise.all([
         orderModel.find({ userId }).sort({ date: -1 }).limit(3).lean(),
-        userModel.findById(userId).select("name").lean(),
+        userModel
+          .findById(userId)
+          .select("name address latitude longitude")
+          .lean(),
       ]);
     }
+
+    const foodQuery = {
+      isAvailable: { $ne: false },
+      ...(priceFilter
+        ? { price: { [priceFilter.operator]: priceFilter.value } }
+        : {}),
+      ...(nearbySearch
+        ? {
+            latitude: { $type: "number" },
+            longitude: { $type: "number" },
+          }
+        : {}),
+    };
+    let foodsQuery = foodModel.find(foodQuery);
+    if (nearbySearch) {
+      if (hasCoordinates(user)) {
+        foodsQuery = foodsQuery.sort({ rating: -1 });
+      }
+    } else {
+      foodsQuery = priceFilter
+        ? foodsQuery.sort({ price: 1 }).limit(30)
+        : foodsQuery.sort({ rating: -1 }).limit(30);
+    }
+    const foods =
+      nearbySearch && !hasCoordinates(user)
+        ? []
+        : await foodsQuery.populate("category").lean();
+    const userLocation = hasCoordinates(user)
+      ? {
+          latitude: Number(user.latitude),
+          longitude: Number(user.longitude),
+        }
+      : null;
+    const recommendations = nearbySearch
+      ? userLocation
+        ? getNearbyFoodRecommendations(foods, userLocation)
+        : []
+      : getFoodRecommendations(message, foods, priceFilter);
 
     const catalog = foods
       .map(
@@ -232,7 +433,7 @@ export const chatRespond = async (req, res) => {
       : "Người dùng chưa có đơn hàng.";
 
     const apiUrl = process.env.AI_API_URL;
-    if (apiUrl) {
+    if (apiUrl && !priceFilter && !nearbySearch) {
       const systemPrompt =
         "Bạn là Flash Food, trợ lý chăm sóc khách hàng của nhà hàng Flash Food tại Việt Nam. " +
         "Chỉ sử dụng dữ liệu thực đơn và đơn hàng được cung cấp. Trả lời ngắn gọn, thân thiện bằng tiếng Việt. " +
@@ -297,7 +498,14 @@ export const chatRespond = async (req, res) => {
 
     return res.json({
       success: true,
-      reply: buildLocalAnswer(message, orders, recommendations),
+      reply: buildLocalAnswer(
+        message,
+        orders,
+        recommendations,
+        priceFilter,
+        nearbySearch,
+        user,
+      ),
       recommendations,
       mode: "local",
     });

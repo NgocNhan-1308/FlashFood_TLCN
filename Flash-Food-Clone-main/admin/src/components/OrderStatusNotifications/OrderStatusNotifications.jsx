@@ -2,6 +2,31 @@ import React, { useState, useEffect } from "react";
 import orderStatusService from "../../utils/orderStatusService";
 import "./OrderStatusNotifications.scss";
 
+function getStatusMessage(status, orderId) {
+  const statusText = {
+    Processing: "Đang xử lý",
+    "Food Preparing": "Đang chuẩn bị",
+    "Out for Delivery": "Đang giao",
+    Delivered: "Đã giao",
+    Cancelled: "Đã hủy",
+  };
+
+  const shortOrderId = orderId ? orderId.slice(-6).toUpperCase() : "";
+  return `Đơn hàng #${shortOrderId}: ${statusText[status] || status}`;
+}
+
+function getStatusType(status) {
+  const types = {
+    Processing: "info",
+    "Food Preparing": "info",
+    "Out for Delivery": "warning",
+    Delivered: "success",
+    Cancelled: "error",
+  };
+
+  return types[status] || "info";
+}
+
 const OrderStatusNotifications = () => {
   const [notifications, setNotifications] = useState([]);
   const [isVisible, setIsVisible] = useState(false);
@@ -61,31 +86,6 @@ const OrderStatusNotifications = () => {
       );
     };
   }, []);
-
-  const getStatusMessage = (status, orderId) => {
-    const statusText = {
-      Processing: "Đang xử lý",
-      "Food Preparing": "Đang chuẩn bị",
-      "Out for Delivery": "Đang giao",
-      Delivered: "Đã giao",
-      Cancelled: "Đã hủy",
-    };
-
-    const shortOrderId = orderId ? orderId.slice(-6).toUpperCase() : "";
-    return `Đơn hàng #${shortOrderId}: ${statusText[status] || status}`;
-  };
-
-  const getStatusType = (status) => {
-    const types = {
-      Processing: "info",
-      "Food Preparing": "info",
-      "Out for Delivery": "warning",
-      Delivered: "success",
-      Cancelled: "error",
-    };
-
-    return types[status] || "info";
-  };
 
   const removeNotification = (id) => {
     setNotifications((prev) => prev.filter((n) => n.id !== id));

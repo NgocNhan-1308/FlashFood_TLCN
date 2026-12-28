@@ -5,8 +5,8 @@ class OrderStatusService {
     this.reconnectAttempts = 0;
     this.maxReconnectAttempts = 5;
     this.reconnectDelay = 3000;
-    // 🔥 THÊM CỜ BẬT/TẮT SSE
-    this.enabled = false; // Đổi thành true khi backend sẵn sàng
+    this.enabled = true;
+    this.userId = null;
   }
 
   // Connect to SSE endpoint
@@ -21,11 +21,14 @@ class OrderStatusService {
       this.disconnect();
     }
 
+    if (userId) {
+      this.userId = userId;
+    }
+
     try {
       const apiUrl = import.meta.env.VITE_API_URL || "http://localhost:4000";
-      // 🔥 THÊM USER_ID VÀO URL NẾU CẦN
-      const url = userId ? `${apiUrl}/api/orders/subscribe?userId=${userId}` : `${apiUrl}/api/orders/subscribe`;
-      this.eventSource = new EventSource(url);
+      const url = this.userId ? `${apiUrl}/api/orders/subscribe?userId=${this.userId}` : `${apiUrl}/api/orders/subscribe`;
+      this.eventSource = new EventSource(url, { withCredentials: true });
       
       this.eventSource.onopen = () => {
         console.log('✅ SSE Connection established');
@@ -84,7 +87,7 @@ class OrderStatusService {
       console.log(`🔄 Attempting to reconnect (${this.reconnectAttempts}/${this.maxReconnectAttempts})...`);
       
       setTimeout(() => {
-        this.connect();
+        this.connect(this.userId);
       }, this.reconnectDelay * this.reconnectAttempts);
     } else {
       console.error('❌ Max reconnection attempts reached');

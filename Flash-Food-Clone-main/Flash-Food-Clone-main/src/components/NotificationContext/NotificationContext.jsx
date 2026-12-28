@@ -1,25 +1,13 @@
 // frontend/src/context/NotificationContext.jsx
-import React, {
-  createContext,
-  useContext,
+import {
   useState,
   useEffect,
   useCallback,
 } from "react";
+import PropTypes from "prop-types";
 import axios from "axios";
 import { useAuth } from "./AuthContext";
-
-const NotificationContext = createContext();
-
-export const useNotifications = () => {
-  const context = useContext(NotificationContext);
-  if (!context) {
-    throw new Error(
-      "useNotifications must be used within NotificationProvider",
-    );
-  }
-  return context;
-};
+import { NotificationContext } from "./notificationContext.js";
 
 export const NotificationProvider = ({ children, url }) => {
   const { isAuthenticated } = useAuth();
@@ -71,6 +59,11 @@ export const NotificationProvider = ({ children, url }) => {
     } catch (error) {
       console.error("Lỗi đánh dấu đã đọc:", error);
     }
+  };
+
+  NotificationProvider.propTypes = {
+    children: PropTypes.node,
+    url: PropTypes.string.isRequired,
   };
 
   // Đánh dấu tất cả đã đọc

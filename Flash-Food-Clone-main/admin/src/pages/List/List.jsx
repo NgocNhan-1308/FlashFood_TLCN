@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useCallback } from "react";
 import "./List.scss";
 import axios from "axios";
 import { toast } from "react-toastify";
@@ -9,14 +9,10 @@ import getImageUrl from "../../utils/imageUrl";
 const List = ({ url }) => {
   const [list, setList] = useState([]);
 
-  const fetchList = async () => {
+  const fetchList = useCallback(async () => {
     const response = await axios.get(`${url}/api/food/list`);
-    if (response.data.success) {
-      setList(response.data.foods);
-    } else {
-      toast.error("Đã xảy ra lỗi khi tải danh sách món ăn.");
-    }
-  };
+    return response.data;
+  }, [url]);
   const removeFood = async (foodId) => {
     const token = getCookie("adminToken");
     const response = await axios.post(
@@ -28,7 +24,12 @@ const List = ({ url }) => {
         },
       },
     );
-    await fetchList();
+    const refreshedData = await fetchList();
+    if (refreshedData.success) {
+      setList(refreshedData.foods);
+    } else {
+      toast.error("Đã xảy ra lỗi khi tải danh sách món ăn.");
+    }
     if (response.data.success) {
       toast.success("Xóa sản phẩm thành công");
     } else {
@@ -37,8 +38,24 @@ const List = ({ url }) => {
   };
 
   useEffect(() => {
-    fetchList();
-  }, []);
+    let isActive = true;
+    fetchList()
+      .then((data) => {
+        if (!isActive) return;
+        if (data.success) {
+          setList(data.foods);
+        } else {
+          toast.error("Đã xảy ra lỗi khi tải danh sách món ăn.");
+        }
+      })
+      .catch(() => {
+        if (isActive) toast.error("Đã xảy ra lỗi khi tải danh sách món ăn.");
+      });
+
+    return () => {
+      isActive = false;
+    };
+  }, [fetchList]);
 
   return (
     <div className="list-page">

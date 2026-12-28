@@ -1,23 +1,25 @@
-import React, { useContext, useState, useEffect } from "react";
+import { useCallback, useContext, useState, useEffect } from "react";
+import PropTypes from "prop-types";
 import { StoreContext } from "../../context/StoreContext";
 import "./ReviewList.scss";
 
 const ReviewList = ({ foodId }) => {
-  const { url, isAuthenticated, userId, getImageUrl } =
-    useContext(StoreContext);
+  const { url, isAuthenticated, userId, token } = useContext(StoreContext);
 
   const [reviews, setReviews] = useState([]);
   const [averageRating, setAverageRating] = useState(0);
   const [totalReviews, setTotalReviews] = useState(0);
   const [loading, setLoading] = useState(true);
   const [userReview, setUserReview] = useState(null);
+  const [canReview, setCanReview] = useState(false);
+  const [reviewAccessChecked, setReviewAccessChecked] = useState(false);
   const [showForm, setShowForm] = useState(false);
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [editingId, setEditingId] = useState(null);
 
-  const fetchReviews = async () => {
+  const fetchReviews = useCallback(async () => {
     try {
       setLoading(true);
       const response = await fetch(
@@ -31,8 +33,29 @@ const ReviewList = ({ foodId }) => {
         setTotalReviews(data.totalReviews || 0);
 
         if (isAuthenticated && userId) {
-          const myReview = data.reviews?.find((r) => r.userId?._id === userId);
-          setUserReview(myReview || null);
+          const authToken = token || localStorage.getItem("token");
+          const accessResponse = await fetch(
+            `${url}/api/review/my-review/${foodId}`,
+            {
+              headers: authToken
+                ? { Authorization: `Bearer ${authToken}` }
+                : {},
+              credentials: "include",
+            },
+          );
+          const accessData = await accessResponse.json();
+          if (accessResponse.ok && accessData.success) {
+            setUserReview(accessData.review || null);
+            setCanReview(accessData.canReview);
+            setReviewAccessChecked(true);
+          } else {
+            setCanReview(false);
+            setReviewAccessChecked(false);
+          }
+        } else {
+          setUserReview(null);
+          setCanReview(false);
+          setReviewAccessChecked(false);
         }
       }
     } catch (error) {
@@ -40,13 +63,13 @@ const ReviewList = ({ foodId }) => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [foodId, isAuthenticated, token, url, userId]);
 
   useEffect(() => {
     if (foodId) {
       fetchReviews();
     }
-  }, [foodId, isAuthenticated]);
+  }, [fetchReviews, foodId]);
 
   // 🔥 SỬA: Lấy token trực tiếp từ localStorage
   const getToken = () => {
@@ -208,7 +231,7 @@ const ReviewList = ({ foodId }) => {
   }
 
   return (
-    <div className="review-section">
+    <div className="review-section" id="reviews">
       <div className="review-header">
         <div className="rating-summary">
           <div className="average-rating">
@@ -219,14 +242,27 @@ const ReviewList = ({ foodId }) => {
             <span className="total-reviews">({totalReviews} đánh giá)</span>
           </div>
 
-          {isAuthenticated && !userReview && !showForm && (
-            <button
-              className="write-review-btn"
-              onClick={() => setShowForm(true)}
-            >
-              ✍️ Viết đánh giá
-            </button>
-          )}
+          {isAuthenticated &&
+            reviewAccessChecked &&
+            canReview &&
+            !userReview &&
+            !showForm && (
+              <button
+                className="write-review-btn"
+                onClick={() => setShowForm(true)}
+              >
+                ✍️ Viết đánh giá
+              </button>
+            )}
+
+          {isAuthenticated &&
+            reviewAccessChecked &&
+            !canReview &&
+            !userReview && (
+              <p className="review-purchase-notice">
+                Bạn cần đặt món này trước khi viết đánh giá.
+              </p>
+            )}
 
           {isAuthenticated && userReview && !showForm && (
             <div className="my-review">
@@ -393,6 +429,10 @@ const ReviewList = ({ foodId }) => {
       </div>
     </div>
   );
+};
+
+ReviewList.propTypes = {
+  foodId: PropTypes.string.isRequired,
 };
 
 export default ReviewList;

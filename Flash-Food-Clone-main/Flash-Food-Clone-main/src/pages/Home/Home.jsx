@@ -42,8 +42,6 @@ const FoodSkeleton = () => (
 
 const Home = () => {
   const [category, setCategory] = useState("All");
-  const [menuReady, setMenuReady] = useState(false);
-  const [foodReady, setFoodReady] = useState(false);
 
   // Xử lý change category, tránh re-render không cần thiết
   const handleCategoryChange = useCallback((newCategory) => {
@@ -56,7 +54,6 @@ const Home = () => {
   useEffect(() => {
     const prefetchFood = () => {
       import("../../components/FoodDisplay/FoodDisplay");
-      setFoodReady(true);
     };
 
     if ("requestIdleCallback" in window) {

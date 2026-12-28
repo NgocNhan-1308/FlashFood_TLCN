@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useCallback, useState, useEffect } from "react";
 import "./Notification.scss";
 import axios from "axios";
 import { toast } from "react-toastify";
@@ -15,7 +15,7 @@ const Notification = ({ url }) => {
   const [loading, setLoading] = useState(false);
 
   // Lấy lịch sử thông báo từ API
-  const fetchHistory = async () => {
+  const fetchHistory = useCallback(async () => {
     setLoading(true);
     try {
       const response = await axios.get(`${url}/api/notifications/admin`, {
@@ -30,7 +30,7 @@ const Notification = ({ url }) => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [url]);
 
   // Xóa thông báo
   const handleDelete = async (id) => {
@@ -43,7 +43,7 @@ const Notification = ({ url }) => {
         toast.success("Đã xóa thông báo");
         fetchHistory();
       }
-    } catch (error) {
+    } catch {
       toast.error("Lỗi khi xóa thông báo");
     }
   };
@@ -99,7 +99,7 @@ const Notification = ({ url }) => {
 
   useEffect(() => {
     fetchHistory();
-  }, []);
+  }, [fetchHistory]);
 
   return (
     <div className="notification-page">

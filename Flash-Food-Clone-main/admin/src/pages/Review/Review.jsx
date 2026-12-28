@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React, { useCallback, useState, useEffect } from 'react'
 import './Review.scss'
 import axios from 'axios'
 import { toast } from 'react-toastify'
@@ -14,7 +14,7 @@ const Review = ({ url }) => {
     const itemsPerPage = 20
 
     // 🔥 SỬA: fetch reviews với withCredentials
-    const fetchReviews = async () => {
+    const fetchReviews = useCallback(async () => {
         setLoading(true)
         try {
             const response = await axios.get(`${url}/api/review/list`, {
@@ -35,18 +35,18 @@ const Review = ({ url }) => {
         } finally {
             setLoading(false)
         }
-    }
+    }, [url])
 
     useEffect(() => {
         fetchReviews()
-    }, [])
+    }, [fetchReviews])
 
     // 🔥 SỬA: delete review với withCredentials
     const handleDelete = async (reviewId) => {
         if (!window.confirm("Bạn có chắc muốn xóa đánh giá này?")) return
 
         try {
-            const response = await axios.post(`${url}/api/review/delete`, { reviewId }, {
+            const response = await axios.delete(`${url}/api/review/admin/delete/${reviewId}`, {
                 withCredentials: true
             })
             if (response.data.success) {

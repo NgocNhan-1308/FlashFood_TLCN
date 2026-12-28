@@ -144,7 +144,6 @@ export const FormTextarea = ({
 export const FileUpload = ({
   label,
   name,
-  value,
   onChange,
   accept = "image/*",
   required = false,
@@ -242,7 +241,7 @@ export const FormActions = ({
 };
 
 // Form Validation Hook
-export const useFormValidation = (initialValues, validationSchema) => {
+const useFormValidation = (initialValues, validationSchema) => {
   const [values, setValues] = React.useState(initialValues);
   const [errors, setErrors] = React.useState({});
   const [touched, setTouched] = React.useState({});

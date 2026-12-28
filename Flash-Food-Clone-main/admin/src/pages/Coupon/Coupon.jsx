@@ -5,7 +5,6 @@ import { toast } from "react-toastify";
 
 const Coupon = ({ url }) => {
   const [coupons, setCoupons] = useState([]);
-  const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [editingId, setEditingId] = useState(null);
@@ -23,10 +22,8 @@ const Coupon = ({ url }) => {
         withCredentials: true,
       });
       if (response.data.success) setCoupons(response.data.promos);
-    } catch (error) {
+    } catch {
       toast.error("Lỗi tải mã giảm giá");
-    } finally {
-      setLoading(false);
     }
   };
 
@@ -52,7 +49,7 @@ const Coupon = ({ url }) => {
         resetForm();
         fetchCoupons();
       }
-    } catch (error) {
+    } catch {
       toast.error("Lỗi khi lưu");
     }
   };
@@ -68,7 +65,7 @@ const Coupon = ({ url }) => {
         toast.success("Đã xóa");
         fetchCoupons();
       }
-    } catch (error) {
+    } catch {
       toast.error("Lỗi khi xóa");
     }
   };
@@ -84,7 +81,7 @@ const Coupon = ({ url }) => {
         toast.success("Cập nhật trạng thái");
         fetchCoupons();
       }
-    } catch (error) {
+    } catch {
       toast.error("Lỗi cập nhật");
     }
   };
@@ -103,8 +100,22 @@ const Coupon = ({ url }) => {
   };
 
   useEffect(() => {
-    fetchCoupons();
-  }, []);
+    let isActive = true;
+    axios
+      .get(`${url}/api/promo/list`, { withCredentials: true })
+      .then((response) => {
+        if (isActive && response.data.success) {
+          setCoupons(response.data.promos);
+        }
+      })
+      .catch(() => {
+        if (isActive) toast.error("Lỗi tải mã giảm giá");
+      });
+
+    return () => {
+      isActive = false;
+    };
+  }, [url]);
 
   return (
     <div className="coupon-page">

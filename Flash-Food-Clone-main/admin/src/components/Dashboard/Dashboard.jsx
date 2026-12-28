@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useCallback, useState, useEffect } from "react";
 import "./Dashboard.scss";
 import axios from "axios";
 import { toast } from "react-toastify";
@@ -30,28 +30,22 @@ const Dashboard = ({ url = "http://localhost:4000" }) => {
   });
   const [loading, setLoading] = useState(true);
   const [dateRange, setDateRange] = useState("7days");
-  const [selectedMetric, setSelectedMetric] = useState("revenue");
   const [autoRefresh, setAutoRefresh] = useState(false);
   const [refreshInterval, setRefreshInterval] = useState(30000);
 
-  useEffect(() => {
-    fetchStatistics();
-  }, [dateRange]);
-
-  useEffect(() => {
-    if (autoRefresh) {
-      const interval = setInterval(fetchStatistics, refreshInterval);
-      return () => clearInterval(interval);
-    }
-  }, [autoRefresh, refreshInterval]);
-
-  const fetchStatistics = async () => {
+  const fetchStatistics = useCallback(async () => {
     try {
       setLoading(true);
       console.log("🟢 Bắt đầu fetch thống kê...");
 
       // 🔥 DÙNG withCredentials THAY VÌ HEADER TOKEN
-      const [statsRes, ordersRes, productsRes, usersRes] = await Promise.all([
+      const [
+        statsRes,
+        ordersRes,
+        productsRes,
+        usersRes,
+        topProductsRes,
+      ] = await Promise.all([
         axios
           .get(`${url}/api/admin/stats`, { withCredentials: true })
           .catch((err) => {
@@ -87,6 +81,15 @@ const Dashboard = ({ url = "http://localhost:4000" }) => {
               err.response?.status || err.message,
             );
             return { data: { users: [] } };
+          }),
+        axios
+          .get(`${url}/api/stats/top-products`, { withCredentials: true })
+          .catch((err) => {
+            console.error(
+              "Top products API error:",
+              err.response?.status || err.message,
+            );
+            return { data: { products: [] } };
           }),
       ]);
 
@@ -135,29 +138,9 @@ const Dashboard = ({ url = "http://localhost:4000" }) => {
         },
       );
 
-      // Top products (from delivered orders)
-      const productSales = {};
-      orders
-        .filter((o) => o.status === "delivered")
-        .forEach((order) => {
-          order.items?.forEach((item) => {
-            if (!productSales[item.name]) {
-              productSales[item.name] = {
-                name: item.name,
-                quantity: 0,
-                revenue: 0,
-                image: item.image,
-              };
-            }
-            productSales[item.name].quantity += item.quantity;
-            productSales[item.name].revenue +=
-              (item.price || 0) * item.quantity;
-          });
-        });
-
-      const topProducts = Object.values(productSales)
-        .sort((a, b) => b.revenue - a.revenue)
-        .slice(0, 5);
+      const topProducts = Array.isArray(topProductsRes.data?.products)
+        ? topProductsRes.data.products
+        : [];
 
       // Revenue by date (last N days)
       const days =
@@ -257,7 +240,18 @@ const Dashboard = ({ url = "http://localhost:4000" }) => {
     } finally {
       setLoading(false);
     }
-  };
+    }, [dateRange, url]);
+
+    useEffect(() => {
+      fetchStatistics();
+    }, [fetchStatistics]);
+
+    useEffect(() => {
+      if (autoRefresh) {
+        const interval = setInterval(fetchStatistics, refreshInterval);
+        return () => clearInterval(interval);
+      }
+    }, [autoRefresh, fetchStatistics, refreshInterval]);
 
   const formatCurrency = (amount) => {
     return new Intl.NumberFormat("vi-VN", {
