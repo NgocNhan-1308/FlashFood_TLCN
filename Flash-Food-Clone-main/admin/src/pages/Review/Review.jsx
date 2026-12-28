@@ -46,7 +46,7 @@ const Review = ({ url }) => {
         if (!window.confirm("Bạn có chắc muốn xóa đánh giá này?")) return
 
         try {
-            const response = await axios.post(`${url}/api/review/delete`, { reviewId }, {
+            const response = await axios.delete(`${url}/api/review/admin/delete/${reviewId}`, {
                 withCredentials: true
             })
             if (response.data.success) {

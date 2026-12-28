@@ -23,6 +23,11 @@ reviewRouter.get("/food/:foodId", getFoodReviews);
 
 // Admin routes
 reviewRouter.get("/list", authMiddleware, adminMiddleware, listReviews);
+reviewRouter.delete(
+  "/admin/delete/:reviewId",
+  adminMiddleware,
+  deleteReview,
+);
 reviewRouter.patch(
   "/toggle-visibility/:reviewId",
   authMiddleware,
