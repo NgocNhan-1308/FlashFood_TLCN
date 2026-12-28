@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useCallback, useState, useEffect, useRef } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import { StoreContext } from "../../context/StoreContext";
@@ -13,7 +13,7 @@ const NotificationBell = () => {
   const navigate = useNavigate();
 
   // Lấy danh sách thông báo
-  const fetchNotifications = async () => {
+  const fetchNotifications = useCallback(async () => {
     if (!isAuthenticated) return;
     setLoading(true);
     try {
@@ -29,7 +29,7 @@ const NotificationBell = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [isAuthenticated, url]);
 
   // Đánh dấu 1 thông báo đã đọc
   const markAsRead = async (notificationId) => {
@@ -89,7 +89,7 @@ const NotificationBell = () => {
       const interval = setInterval(fetchNotifications, 30000);
       return () => clearInterval(interval);
     }
-  }, [isAuthenticated, url]);
+  }, [fetchNotifications, isAuthenticated]);
 
   useEffect(() => {
     const handleClickOutside = (event) => {

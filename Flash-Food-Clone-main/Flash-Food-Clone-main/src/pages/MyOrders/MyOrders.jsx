@@ -1,4 +1,4 @@
-import { useContext, useEffect, useRef, useState } from "react";
+import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import "./MyOrders.scss";
 import { StoreContext } from "../../context/StoreContext";
 import { useNavigate } from "react-router-dom";
@@ -21,7 +21,7 @@ const MyOrders = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const cancelReasonRef = useRef(null);
 
-  const fetchOrders = async () => {
+  const fetchOrders = useCallback(async () => {
     if (!isAuthenticated) {
       setLoading(false);
       setError("Vui lòng đăng nhập để xem đơn hàng");
@@ -66,7 +66,7 @@ const MyOrders = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [isAuthenticated, logout, token, url]);
 
   // Mở modal xác nhận hủy đơn
   const openCancelModal = (order) => {
@@ -133,7 +133,7 @@ const MyOrders = () => {
       setLoading(false);
       setError("Vui lòng đăng nhập để xem đơn hàng");
     }
-  }, [isAuthenticated]);
+  }, [fetchOrders, isAuthenticated]);
 
   const getStatusBadge = (status) => {
     const statusMap = {
@@ -295,10 +295,22 @@ const MyOrders = () => {
                         : "❌ Hủy đơn"}
                     </button>
                   )}
-                  {order.status === "delivered" && (
+                  {[
+                    "pending",
+                    "pending_payment",
+                    "confirmed",
+                    "processing",
+                    "shipped",
+                    "delivered",
+                  ].includes(order.status) && (
                     <button
                       className="action-btn review-btn"
-                      onClick={() => alert("Tính năng đang phát triển")}
+                      onClick={() => {
+                        const foodId =
+                          order.items?.[0]?.foodId?._id ||
+                          order.items?.[0]?.foodId;
+                        if (foodId) navigate(`/product/${foodId}#reviews`);
+                      }}
                     >
                       ⭐ Đánh giá
                     </button>

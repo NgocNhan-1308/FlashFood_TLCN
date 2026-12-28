@@ -1,6 +1,6 @@
 // frontend/src/components/Notifications/NotificationItem.jsx
 import PropTypes from "prop-types";
-import { useNotifications } from "../../context/NotificationContext";
+import { useNotifications } from "../NotificationContext/notificationContext.js";
 import { useNavigate } from "react-router-dom";
 import "./NotificationItem.scss";
 

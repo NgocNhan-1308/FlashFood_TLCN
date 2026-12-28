@@ -1,7 +1,5 @@
 // frontend/src/context/NotificationContext.jsx
 import {
-  createContext,
-  useContext,
   useState,
   useEffect,
   useCallback,
@@ -9,18 +7,7 @@ import {
 import PropTypes from "prop-types";
 import axios from "axios";
 import { useAuth } from "./AuthContext";
-
-const NotificationContext = createContext();
-
-export const useNotifications = () => {
-  const context = useContext(NotificationContext);
-  if (!context) {
-    throw new Error(
-      "useNotifications must be used within NotificationProvider",
-    );
-  }
-  return context;
-};
+import { NotificationContext } from "./notificationContext.js";
 
 export const NotificationProvider = ({ children, url }) => {
   const { isAuthenticated } = useAuth();

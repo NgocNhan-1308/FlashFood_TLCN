@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useCallback, useState, useEffect } from "react";
 import "./Orders.scss";
 import axios from "axios";
 import { toast } from "react-toastify";
@@ -46,7 +46,7 @@ const Orders = ({ url }) => {
 
   const paginate = (pageNumber) => setCurrentPage(pageNumber);
 
-  const fetchAllOrders = async () => {
+  const fetchAllOrders = useCallback(async () => {
     try {
       const response = await axios.get(`${url}/api/order/list`, {
         withCredentials: true,
@@ -66,7 +66,7 @@ const Orders = ({ url }) => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [url]);
 
   const statusHandler = async (event, orderId) => {
     const newStatus = event.target.value;
@@ -232,7 +232,7 @@ const Orders = ({ url }) => {
 
   useEffect(() => {
     fetchAllOrders();
-  }, []);
+  }, [fetchAllOrders]);
 
   return (
     <div className="orders-page">

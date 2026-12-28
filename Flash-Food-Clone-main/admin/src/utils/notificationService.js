@@ -1,8 +1,5 @@
-// Service để xử lý real-time notifications
-// 🔥 TẠM THỜI VÔ HIỆU HÓA VÌ BACKEND CHƯA CÓ ENDPOINT NÀY
-
-// Cấu hình: bật/tắt notification
-const NOTIFICATION_ENABLED = false; // 🔥 ĐỔI THÀNH true KHI BACKEND SẴN SÀNGg
+// Service to handle real-time notifications
+const NOTIFICATION_ENABLED = true;
 
 class NotificationService {
     constructor() {
@@ -26,7 +23,7 @@ class NotificationService {
 
         try {
             console.log('🔌 Connecting to notification stream:', `${url}/api/admin/notifications/stream`);
-            this.eventSource = new EventSource(`${url}/api/admin/notifications/stream`);
+            this.eventSource = new EventSource(`${url}/api/admin/notifications/stream`, { withCredentials: true });
 
             this.eventSource.onopen = () => {
                 console.log('✅ Connected to notification stream');

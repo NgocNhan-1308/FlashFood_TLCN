@@ -663,7 +663,7 @@ const Order = () => {
     return () => {
       cancelled = true;
     };
-  }, [restaurantLocation, deliveryLocation.lat, deliveryLocation.lng]);
+  }, [restaurantLocation, deliveryLocation]);
 
   const deliveryDistance = roadDeliveryDistance;
   const deliveryFee = getTotalCartAmount() === 0

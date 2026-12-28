@@ -141,10 +141,12 @@ app.get("/api/orders/subscribe", authMiddleware, (req, res) => {
 
   res.writeHead(200, {
     "Content-Type": "text/event-stream",
-    "Cache-Control": "no-cache",
+    "Cache-Control": "no-cache, no-transform",
     Connection: "keep-alive",
     "Access-Control-Allow-Origin": req.headers.origin || "*",
     "Access-Control-Allow-Headers": "Cache-Control",
+    "Access-Control-Allow-Credentials": "true",
+    "X-Accel-Buffering": "no",
   });
 
   const connectionId = Date.now() + Math.random();
@@ -175,6 +177,47 @@ const broadcastOrderUpdate = (orderId, status, userId) => {
 };
 
 global.broadcastOrderUpdate = broadcastOrderUpdate;
+
+// ========== ADMIN NOTIFICATION SSE ==========
+global.adminSseConnections = new Set();
+
+global.broadcastNotification = (notification) => {
+  const message = JSON.stringify({
+    type: notification.type || "info",
+    title: notification.title,
+    message: notification.message,
+    target: notification.target,
+    sentAt: notification.sentAt,
+  });
+
+  global.adminSseConnections.forEach((connection) => {
+    try {
+      connection.res.write(`data: ${message}\n\n`);
+    } catch {
+      global.adminSseConnections.delete(connection);
+    }
+  });
+};
+
+setInterval(() => {
+  sseConnections.forEach((connections) => {
+    connections.forEach((connection) => {
+      try {
+        connection.res.write(": keep-alive\n\n");
+      } catch {
+        connections.delete(connection);
+      }
+    });
+  });
+
+  global.adminSseConnections.forEach((connection) => {
+    try {
+      connection.res.write(": keep-alive\n\n");
+    } catch {
+      global.adminSseConnections.delete(connection);
+    }
+  });
+}, 25000).unref();
 
 // ========== STATIC FILES ==========
 import fs from "fs";

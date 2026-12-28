@@ -1,6 +1,6 @@
 // frontend/src/components/Notifications/NotificationDropdown.jsx
 import PropTypes from "prop-types";
-import { useNotifications } from "../../context/NotificationContext";
+import { useNotifications } from "../NotificationContext/notificationContext.js";
 import NotificationItem from "./NotificationItem";
 import "./NotificationDropdown.scss";
 

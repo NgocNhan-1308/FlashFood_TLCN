@@ -3,11 +3,10 @@ import React, {
   useEffect,
   useRef,
   useCallback,
-  createContext,
-  useContext,
 } from "react";
 import "./Notifications.scss";
 import notificationService from "../../utils/notificationService";
+import { NotificationContext, useNotifications } from "./notificationHooks.js";
 
 const playNotificationSound = () => {
   try {
@@ -24,25 +23,12 @@ const playNotificationSound = () => {
 const generateNotificationId = () =>
   Date.now().toString(36) + Math.random().toString(36).substr(2);
 
-// Notification Context
-const NotificationContext = createContext();
-
-export const useNotifications = () => {
-  const context = useContext(NotificationContext);
-  if (!context) {
-    throw new Error(
-      "useNotifications must be used within NotificationProvider",
-    );
-  }
-  return context;
-};
-
 // Notification Provider
 export const NotificationProvider = ({ children }) => {
   const [notifications, setNotifications] = useState([]);
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [showNotificationCenter, setShowNotificationCenter] = useState(false);
-  const url = window.location.origin;
+  const url = import.meta.env.VITE_API_URL || window.location.origin;
   const soundEnabledRef = useRef(soundEnabled);
 
   useEffect(() => {
@@ -337,37 +323,6 @@ export const NotificationUI = () => {
       )}
     </>
   );
-};
-
-// Hook for easy notification usage
-export const useNotification = () => {
-  const { addNotification } = useNotifications();
-
-  return {
-    success: (title, message, options = {}) =>
-      addNotification({ type: "success", title, message, ...options }),
-
-    error: (title, message, options = {}) =>
-      addNotification({ type: "error", title, message, ...options }),
-
-    warning: (title, message, options = {}) =>
-      addNotification({ type: "warning", title, message, ...options }),
-
-    info: (title, message, options = {}) =>
-      addNotification({ type: "info", title, message, ...options }),
-
-    order: (title, message, options = {}) =>
-      addNotification({ type: "order", title, message, ...options }),
-
-    user: (title, message, options = {}) =>
-      addNotification({ type: "user", title, message, ...options }),
-
-    system: (title, message, options = {}) =>
-      addNotification({ type: "system", title, message, ...options }),
-
-    payment: (title, message, options = {}) =>
-      addNotification({ type: "payment", title, message, ...options }),
-  };
 };
 
 export default NotificationProvider;

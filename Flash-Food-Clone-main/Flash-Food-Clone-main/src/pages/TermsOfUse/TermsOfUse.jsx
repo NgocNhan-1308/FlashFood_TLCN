@@ -1,17 +1,27 @@
-import React, { useRef } from "react";
+import React, { useMemo, useRef } from "react";
 import "./TermsOfUse.scss";
 
 const TermsOfUse = () => {
   // Tạo ref cho từng section
-  const sectionRefs = {
-    intro: useRef(null),
-    register: useRef(null),
-    order: useRef(null),
-    delivery: useRef(null),
-    cancel: useRef(null),
-    security: useRef(null),
-    legal: useRef(null),
-  };
+  const introRef = useRef(null);
+  const registerRef = useRef(null);
+  const orderRef = useRef(null);
+  const deliveryRef = useRef(null);
+  const cancelRef = useRef(null);
+  const securityRef = useRef(null);
+  const legalRef = useRef(null);
+  const sectionRefs = useMemo(
+    () => ({
+      intro: introRef,
+      register: registerRef,
+      order: orderRef,
+      delivery: deliveryRef,
+      cancel: cancelRef,
+      security: securityRef,
+      legal: legalRef,
+    }),
+    [],
+  );
 
   // Hàm cuộn đến section tương ứng
   const scrollToSection = (sectionKey) => {
@@ -62,7 +72,7 @@ const TermsOfUse = () => {
 
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+  }, [sectionRefs]);
 
   return (
     <div className="terms-of-use">

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useCallback, useState, useEffect, useRef } from "react";
 import "./User.scss";
 import axios from "axios";
 import { toast } from "react-toastify";
@@ -97,7 +97,7 @@ const User = ({ url }) => {
     const totalPages = Math.ceil(filteredUsers.length / itemsPerPage);
 
     // 🔥 SỬA: fetch users với withCredentials
-    const fetchUsers = async () => {
+    const fetchUsers = useCallback(async () => {
         setLoading(true);
         try {
             const response = await axios.get(`${url}/api/user/list`, {
@@ -118,7 +118,7 @@ const User = ({ url }) => {
         } finally {
             setLoading(false);
         }
-    };
+    }, [url]);
 
     // 🔥 SỬA: add/edit user với withCredentials
     const onSubmitHandler = async (e) => {
@@ -273,7 +273,7 @@ const User = ({ url }) => {
 
     useEffect(() => {
         fetchUsers();
-    }, []);
+    }, [fetchUsers]);
 
     return (
         <div className="user-page">

@@ -57,6 +57,12 @@ const FoodDetail = () => {
     }
   }, [foodId, foodItem, food_list]);
 
+  useEffect(() => {
+    if (window.location.hash === "#reviews" && foodItem) {
+      document.getElementById("reviews")?.scrollIntoView({ behavior: "smooth" });
+    }
+  }, [foodId, foodItem]);
+
   // Lấy danh sách review
   const fetchReviews = useCallback(async () => {
     try {

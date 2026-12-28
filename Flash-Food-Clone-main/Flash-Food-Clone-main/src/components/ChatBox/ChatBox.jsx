@@ -123,7 +123,11 @@ const ChatBox = () => {
                   message.recommendations?.length > 0 && (
                     <div className="chat-recommendations">
                       <span className="chat-recommendations-title">
-                        Món ngon dành cho bạn
+                      {message.recommendations.some(
+                        (food) => Number.isFinite(food.distanceKm),
+                      )
+                        ? "Quán gần địa chỉ mặc định"
+                        : "Món ngon dành cho bạn"}
                       </span>
                       {message.recommendations.map((food) => (
                         <button
@@ -148,6 +152,12 @@ const ChatBox = () => {
                             <span>
                               {Number(food.price || 0).toLocaleString("vi-VN")} ₫
                             </span>
+                            {Number.isFinite(food.distanceKm) && (
+                              <span className="chat-product-location">
+                                {food.address ? `${food.address} · ` : ""}
+                                Cách {food.distanceKm} km
+                              </span>
+                            )}
                           </span>
                           <span className="chat-product-arrow" aria-hidden="true">
                             →

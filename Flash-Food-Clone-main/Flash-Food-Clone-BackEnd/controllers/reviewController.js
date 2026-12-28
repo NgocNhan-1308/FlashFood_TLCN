@@ -1,6 +1,19 @@
 import reviewModel from "../models/reviewModel.js";
 import foodModel from "../models/foodModel.js";
+import orderModel from "../models/orderModel.js";
 import mongoose from "mongoose";
+
+const reviewEligibleOrderStatuses = [
+  "pending",
+  "pending_payment",
+  "confirmed",
+  "processing",
+  "shipped",
+  "delivered",
+];
+
+export const isReviewEligibleOrderStatus = (status) =>
+  reviewEligibleOrderStatuses.includes(status);
 
 // Helper: Cập nhật rating trung bình cho món ăn
 const updateFoodAverageRating = async (foodId) => {
@@ -61,7 +74,15 @@ const addReview = async (req, res) => {
       });
     }
 
-    if (!rating || rating < 1 || rating > 5) {
+    if (!mongoose.Types.ObjectId.isValid(foodId)) {
+      return res.status(400).json({
+        success: false,
+        message: "ID món ăn không hợp lệ",
+      });
+    }
+
+    const numericRating = Number(rating);
+    if (!Number.isInteger(numericRating) || numericRating < 1 || numericRating > 5) {
       return res.status(400).json({
         success: false,
         message: "Vui lòng chọn số sao từ 1 đến 5",
@@ -83,6 +104,18 @@ const addReview = async (req, res) => {
       });
     }
 
+    const eligibleOrder = await orderModel.exists({
+      userId,
+      status: { $in: reviewEligibleOrderStatuses },
+      "items.foodId": foodId,
+    });
+    if (!eligibleOrder) {
+      return res.status(403).json({
+        success: false,
+        message: "Bạn chỉ có thể đánh giá món ăn đã đặt hàng.",
+      });
+    }
+
     const existingReview = await reviewModel.findOne({ userId, foodId });
     if (existingReview) {
       return res.status(400).json({
@@ -94,7 +127,7 @@ const addReview = async (req, res) => {
     const review = new reviewModel({
       userId,
       foodId,
-      rating: Number(rating),
+      rating: numericRating,
       comment: comment.trim(),
       isVisible: true,
     });
@@ -341,10 +374,16 @@ const getUserReview = async (req, res) => {
     const review = await reviewModel
       .findOne({ userId, foodId })
       .populate("userId", "name image");
+    const hasPurchased = await orderModel.exists({
+      userId,
+      status: { $in: reviewEligibleOrderStatuses },
+      "items.foodId": foodId,
+    });
 
     res.json({
       success: true,
       review: review || null,
+      canReview: Boolean(hasPurchased),
     });
   } catch (error) {
     console.error("❌ Error getting user review:", error);
